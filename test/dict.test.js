@@ -1,12 +1,35 @@
-// 词典命中率测试：用实际从 AI Studio 页面抓取的英文文本验证 translateText
+// 综合测试套件：词典命中率、完整性、防误伤、DOM 引擎行为、清单校验与隐私静态扫描
+const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const src = fs.readFileSync(path.join(__dirname, "..", "content.js"), "utf8");
-// 只执行 DOM 引擎之前的部分（词典 + 纯翻译函数）
-const logic = src.split("if (typeof document !==")[0];
-eval(logic);
+const rootDir = path.join(__dirname, "..");
+const engine = require("../content.js");
+const {
+  dictionary,
+  dictMap,
+  containsChinese,
+  normalizeKey,
+  translateText,
+  createDomEngine
+} = engine;
 
+let failed = false;
+function reportFailure(label, details) {
+  failed = true;
+  console.error(`\n[FAIL] ${label}`);
+  if (Array.isArray(details)) {
+    details.forEach((d) => console.error("  - " + d));
+  } else if (details) {
+    console.error("  " + details);
+  }
+}
+
+function reportPass(label) {
+  console.log(`[PASS] ${label}`);
+}
+
+// ==================== 1. 真实页面文本样本命中率测试 ====================
 const samples = [
   // Playground 页面
   "Skip to main content", "Explore", "History", "New app", "My apps",
@@ -90,66 +113,523 @@ const samples = [
   // Settings 菜单
   "User settings", "Other products", "Account status",
   "View AI Studio and Gemini status page",
-  // 弯撇号变体
-  "What's new", "I'm feeling lucky",
-  // 动态文本（前缀/正则）
+  // 真实弯撇号 (U+2019) 变体
+  "What\u2019s new", "I\u2019m feeling lucky",
+  // 动态文本（前缀/正则，含中英混排日期）
   "Release date: 9月 2, 2026", "Knowledge cut off: 1月 2025", "Go to step 1", "Go to step 2",
   "4 months ago", "2 hours ago", "1 – 1 of 1", "10 – 20 of 137",
   "All context lengths • Input: $0.30 / Output: $2.50",
   "<=200K tokens • Input: $2.00 / Output: $12.00",
   "Points to gemini-3.8-flash",
   "Created 2026年5月4日",
+  "Created May 4, 2026",
+  "Created 2026-05-04",
   "Items per page:",
+  "Insert:",
+  // 模型版本模板正则
+  "Gemini 4.0 Pro is here",
+  "Upload & understand images with Gemini 4.0 Pro",
+  "Lightning-fast responses with Gemini 4.0 Flash-Lite",
+  "Summarize & extract info from video with Gemini 4.0 Pro",
+  "Audio transcription with Gemini 4.0 Transcribe",
+  "Extended reasoning for complex queries with Gemini 4.0 Pro",
   // 换行归一的动态文本（引擎 normalizeKey 会把 \n 归一化为空格）
   "Submit: Ctrl + Enter\nNewline: Enter",
   "Submit: Enter\nNewline: Shift + Enter",
   "API pricing per 1M tokens.\nUsage in AI Studio UI is free of charge when no API key is selected",
   "Antigravity Agent Preview",
   "Google Search",
-  // 图标按钮 aria-label / 工具提示
+  // 图标按钮 / 工具提示
   "More options", "Show agent disclaimer", "Scroll left", "Select library view",
   "Open in Drive", "Click to clear search query",
   "Learn more about how Google uses cookies. Opens in a new tab.",
-  "Search (Ctrl /)",
+  "Search (Ctrl /)"
 ];
 
-// 不应被翻译的内容（防误伤检查）
-const noTranslate = [
-  "gemini-3.8-flash", "serein1346790@gmail.com", "Google AI Studio",
-  "Gemini 3.8 Flash", "Nano Banana Pro", "Lyria 3.5",
-];
-
-let hit = 0, miss = [];
+let hit = 0;
+const miss = [];
 for (const s of samples) {
   const r = translateText(s);
-  if (r !== null && !containsChinese(s)) {
-    if (!containsChinese(r)) { miss.push(`[译文无中文] ${s} -> ${r}`); continue; }
-    hit++;
-  } else if (r === null) {
+  if (r === null) {
     miss.push(s);
+  } else if (r === s) {
+    miss.push(`[无变化] ${s}`);
+  } else if (!containsChinese(r)) {
+    miss.push(`[译文无中文] ${s} -> ${r}`);
+  } else {
+    hit++;
   }
 }
 
-let falsePositive = [];
+console.log(`命中率: ${hit}/${samples.length} (${((hit / samples.length) * 100).toFixed(1)}%)`);
+if (miss.length > 0) {
+  reportFailure("样本命中率未达 100%", miss);
+} else {
+  reportPass(`全部 ${samples.length} 条样本命中且译文有效`);
+}
+
+// ==================== 2. 防误伤检查 ====================
+const noTranslate = [
+  "gemini-3.8-flash",
+  "user@example.com",
+  "Google AI Studio",
+  "Gemini 3.8 Flash",
+  "Nano Banana Pro",
+  "Lyria 3.5",
+  "Google Antigravity",
+  "Top K",
+  "Top P",
+  "Points to consider:",
+  "Points to remember"
+];
+
+const falsePositive = [];
 for (const s of noTranslate) {
   const r = translateText(s);
   if (r !== null) falsePositive.push(`${s} -> ${r}`);
 }
-
-console.log(`命中率: ${hit}/${samples.length} (${(hit / samples.length * 100).toFixed(1)}%)`);
-if (miss.length) {
-  console.log("\n未翻译:");
-  miss.forEach((s) => console.log("  - " + s));
-}
-if (falsePositive.length) {
-  console.log("\n误翻译(不应翻而翻了):");
-  falsePositive.forEach((s) => console.log("  - " + s));
+if (falsePositive.length > 0) {
+  reportFailure("存在误翻译（不应翻而翻了）", falsePositive);
+} else {
+  reportPass(`防误伤检查通过（${noTranslate.length} 项均返回 null）`);
 }
 
-// 动态文本效果展示
+// ==================== 3. 词典完整性检查 ====================
+const integrityIssues = [];
+const keys = Object.keys(dictionary);
+const seenNormalized = new Map();
+
+for (const k of keys) {
+  const v = dictionary[k];
+  if (k !== k.trim()) {
+    integrityIssues.push(`key 含首尾空白: ${JSON.stringify(k)}`);
+  }
+  if (k.length > 300) {
+    integrityIssues.push(`key 超过 300 字符 (${k.length}): ${k.slice(0, 40)}...`);
+  }
+  if (k === v || normalizeKey(k) === normalizeKey(v)) {
+    integrityIssues.push(`恒等词条: ${JSON.stringify(k)}`);
+  }
+  if (!containsChinese(v)) {
+    integrityIssues.push(`译文不含中文: ${JSON.stringify(k)} -> ${JSON.stringify(v)}`);
+  }
+  const nk = normalizeKey(k);
+  if (seenNormalized.has(nk)) {
+    integrityIssues.push(`归一化后重复 key: ${JSON.stringify(seenNormalized.get(nk))} 与 ${JSON.stringify(k)}`);
+  } else {
+    seenNormalized.set(nk, k);
+  }
+}
+
+if (dictMap.size !== keys.length) {
+  integrityIssues.push(`dictMap 大小 (${dictMap.size}) 与 dictionary key 数 (${keys.length}) 不一致`);
+}
+
+if (integrityIssues.length > 0) {
+  reportFailure("词典完整性校验失败", integrityIssues);
+} else {
+  reportPass(`词典完整性校验通过（共 ${keys.length} 条）`);
+}
+
+// ==================== 4. 动态文本效果展示 ====================
 console.log("\n动态文本效果:");
-["Release date: 9月 2, 2026", "4 months ago", "1 – 1 of 1",
- "All context lengths • Input: $0.30 / Output: $2.50",
- "Points to gemini-3.8-flash", "Go to step 2", "Created 2026年5月4日"].forEach((s) => {
+[
+  "Release date: 9月 2, 2026",
+  "Knowledge cut off: 1月 2025",
+  "4 months ago",
+  "1 – 1 of 1",
+  "All context lengths • Input: $0.30 / Output: $2.50",
+  "Points to gemini-3.8-flash",
+  "Go to step 2",
+  "Created 2026年5月4日",
+  "Created May 4, 2026",
+  "Gemini 4.0 Pro is here"
+].forEach((s) => {
   console.log(`  "${s}" -> "${translateText(s)}"`);
 });
+
+// ==================== 5. 轻量 Mock DOM 引擎行为测试 ====================
+function createMockDom() {
+  const ELEMENT_NODE = 1;
+  const TEXT_NODE = 3;
+  const FILTER_ACCEPT = 1;
+  const FILTER_REJECT = 2;
+  const FILTER_SKIP = 3;
+  const SHOW_ELEMENT = 1;
+  const SHOW_TEXT = 4;
+
+  let textWriteCount = 0;
+  let attrWriteCount = 0;
+
+  class MockNode {
+    constructor(nodeType) {
+      this.nodeType = nodeType;
+      this.parentNode = null;
+      this.childNodes = [];
+    }
+    get parentElement() {
+      return this.parentNode && this.parentNode.nodeType === ELEMENT_NODE
+        ? this.parentNode
+        : null;
+    }
+    get isConnected() {
+      let cur = this;
+      while (cur) {
+        if (cur === doc.body) return true;
+        cur = cur.parentNode;
+      }
+      return false;
+    }
+    appendChild(child) {
+      child.parentNode = this;
+      this.childNodes.push(child);
+      return child;
+    }
+  }
+
+  class MockText extends MockNode {
+    constructor(val) {
+      super(TEXT_NODE);
+      this._value = val;
+    }
+    get nodeValue() {
+      return this._value;
+    }
+    set nodeValue(v) {
+      textWriteCount++;
+      this._value = v;
+    }
+  }
+
+  class MockElement extends MockNode {
+    constructor(tagName, attrs = {}, opts = {}) {
+      super(ELEMENT_NODE);
+      this.tagName = tagName.toUpperCase();
+      this.attrs = { ...attrs };
+      this.isContentEditable = Boolean(opts.isContentEditable);
+    }
+    hasAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(this.attrs, name);
+    }
+    getAttribute(name) {
+      return this.hasAttribute(name) ? this.attrs[name] : null;
+    }
+    setAttribute(name, val) {
+      attrWriteCount++;
+      this.attrs[name] = String(val);
+    }
+    matches(selector) {
+      return selector.split(",").some((part) => {
+        const s = part.trim();
+        if (!s) return false;
+        if (s.startsWith(".")) {
+          const cls = this.getAttribute("class") || "";
+          return cls.split(/\s+/).includes(s.slice(1));
+        }
+        if (s.startsWith("[") && s.endsWith("]")) {
+          return this.hasAttribute(s.slice(1, -1));
+        }
+        return this.tagName === s.toUpperCase();
+      });
+    }
+    querySelectorAll(selector) {
+      const results = [];
+      const walk = (node) => {
+        for (const child of node.childNodes) {
+          if (child.nodeType === ELEMENT_NODE) {
+            if (child.matches(selector)) results.push(child);
+            walk(child);
+          }
+        }
+      };
+      walk(this);
+      return results;
+    }
+  }
+
+  const doc = {
+    body: null,
+    createElement: (tag, attrs, opts) => new MockElement(tag, attrs, opts),
+    createTextNode: (val) => new MockText(val),
+    createTreeWalker(root, whatToShow, filter) {
+      const list = [];
+      const visit = (node) => {
+        for (const child of node.childNodes) {
+          const isEl = child.nodeType === ELEMENT_NODE;
+          const isTxt = child.nodeType === TEXT_NODE;
+          if (!((isEl && (whatToShow & SHOW_ELEMENT)) || (isTxt && (whatToShow & SHOW_TEXT)))) {
+            if (isEl) visit(child);
+            continue;
+          }
+          const decision = filter && filter.acceptNode ? filter.acceptNode(child) : FILTER_ACCEPT;
+          if (decision === FILTER_REJECT) continue;
+          if (decision === FILTER_ACCEPT) list.push(child);
+          if (isEl) visit(child);
+        }
+      };
+      visit(root);
+      let idx = -1;
+      return {
+        nextNode() {
+          idx++;
+          return idx < list.length ? list[idx] : null;
+        }
+      };
+    }
+  };
+  doc.body = new MockElement("body");
+
+  class MockMutationObserver {
+    constructor(cb) {
+      this.cb = cb;
+      this.connected = false;
+      this.records = [];
+    }
+    observe() {
+      this.connected = true;
+    }
+    disconnect() {
+      this.connected = false;
+    }
+    takeRecords() {
+      const out = this.records;
+      this.records = [];
+      return out;
+    }
+  }
+
+  return {
+    doc,
+    env: {
+      document: doc,
+      MutationObserver: MockMutationObserver,
+      Node: { ELEMENT_NODE, TEXT_NODE },
+      NodeFilter: { FILTER_ACCEPT, FILTER_REJECT, FILTER_SKIP, SHOW_ELEMENT, SHOW_TEXT },
+      requestAnimationFrame: (cb) => {
+        cb();
+        return 1;
+      },
+      cancelAnimationFrame: () => {},
+      setTimeout: () => 1,
+      clearTimeout: () => {}
+    },
+    getCounts: () => ({ textWriteCount, attrWriteCount }),
+    resetCounts: () => {
+      textWriteCount = 0;
+      attrWriteCount = 0;
+    }
+  };
+}
+
+try {
+  const mock = createMockDom();
+  const body = mock.doc.body;
+
+  // 正常 UI 节点（含中英混排日期、尾随空格）
+  const releaseEl = mock.doc.createElement("span");
+  const releaseText = releaseEl.appendChild(mock.doc.createTextNode("Release date: 9月 2, 2026"));
+  body.appendChild(releaseEl);
+
+  const cutoffEl = mock.doc.createElement("span");
+  const cutoffText = cutoffEl.appendChild(mock.doc.createTextNode("Knowledge cut off: 1月 2025"));
+  body.appendChild(cutoffEl);
+
+  const createdEl = mock.doc.createElement("span");
+  const createdText = createdEl.appendChild(mock.doc.createTextNode("Created 2026年5月4日"));
+  body.appendChild(createdEl);
+
+  const insertEl = mock.doc.createElement("span");
+  const insertText = insertEl.appendChild(mock.doc.createTextNode("Insert: "));
+  body.appendChild(insertEl);
+
+  // 恒等/不应翻节点（确认 0 次写入）
+  const topKEl = mock.doc.createElement("span");
+  const topKText = topKEl.appendChild(mock.doc.createTextNode("Top K"));
+  body.appendChild(topKEl);
+
+  const topPEl = mock.doc.createElement("span");
+  const topPText = topPEl.appendChild(mock.doc.createTextNode("Top P"));
+  body.appendChild(topPEl);
+
+  const agEl = mock.doc.createElement("span");
+  const agText = agEl.appendChild(mock.doc.createTextNode("Google Antigravity"));
+  body.appendChild(agEl);
+
+  // 应该被跳过的代码块、脚本、样式、图标字体、对话容器、代码编辑器、可编辑节点
+  const skipped = [
+    ["code", {}, {}, "Error"],
+    ["pre", {}, {}, "File"],
+    ["script", {}, {}, "New"],
+    ["style", {}, {}, "Model"],
+    ["mat-icon", {}, {}, "Home"],
+    ["span", { class: "google-symbols" }, {}, "Search"],
+    ["span", { class: "material-symbols-outlined" }, {}, "Settings"],
+    ["ms-cmark-node", {}, {}, "Settings"],
+    ["div", { class: "monaco-editor" }, {}, "Type"],
+    ["div", {}, { isContentEditable: true }, "Run"]
+  ].map(([tag, attrs, opts, text]) => {
+    const el = mock.doc.createElement(tag, attrs, opts);
+    const inner = mock.doc.createElement("span");
+    const txt = inner.appendChild(mock.doc.createTextNode(text));
+    el.appendChild(inner);
+    body.appendChild(el);
+    return { tag, text, txt };
+  });
+
+  // placeholder 翻译（普通 input 应翻译，编辑器内 input 应跳过）
+  const promptInput = mock.doc.createElement("input", { placeholder: "Enter a prompt" });
+  body.appendChild(promptInput);
+
+  const textarea = mock.doc.createElement("textarea", { placeholder: "Add stop..." });
+  body.appendChild(textarea);
+
+  // 测试 $ 字符按字面量保留
+  const dollarInput = mock.doc.createElement("input", {
+    placeholder: "All context lengths • Input: $0.30 / Output: $2.50"
+  });
+  body.appendChild(dollarInput);
+
+  const editorWrap = mock.doc.createElement("div", { class: "monaco-editor" });
+  const editorInput = editorWrap.appendChild(
+    mock.doc.createElement("input", { placeholder: "Enter a prompt" })
+  );
+  body.appendChild(editorWrap);
+
+  const domEngine = createDomEngine(mock.env);
+  domEngine.enable();
+
+  assert.strictEqual(releaseText.nodeValue, "发布日期：9月 2, 2026");
+  assert.strictEqual(cutoffText.nodeValue, "知识截止日期：1月 2025");
+  assert.strictEqual(createdText.nodeValue, "创建于 2026年5月4日");
+  assert.strictEqual(insertText.nodeValue, "插入： ");
+
+  assert.strictEqual(topKText.nodeValue, "Top K");
+  assert.strictEqual(topPText.nodeValue, "Top P");
+  assert.strictEqual(agText.nodeValue, "Google Antigravity");
+
+  // 验证对恒等节点重复调用产生 0 次写入
+  mock.resetCounts();
+  domEngine.translateTextNode(topKText);
+  domEngine.translateTextNode(topPText);
+  domEngine.translateTextNode(agText);
+  domEngine.translateDOM(body);
+  assert.deepStrictEqual(mock.getCounts(), { textWriteCount: 0, attrWriteCount: 0 });
+
+  // 验证所有受保护容器均未被翻译
+  for (const s of skipped) {
+    assert.strictEqual(
+      s.txt.nodeValue,
+      s.text,
+      `受保护元素 <${s.tag}> 的文本不应被翻译，实际为: ${s.txt.nodeValue}`
+    );
+  }
+
+  // 验证 placeholder 行为
+  assert.strictEqual(promptInput.getAttribute("placeholder"), "输入提示词");
+  assert.strictEqual(textarea.getAttribute("placeholder"), "添加停止...");
+  assert.strictEqual(
+    dollarInput.getAttribute("placeholder"),
+    "所有上下文长度 • 输入：$0.30 / 输出：$2.50"
+  );
+  assert.strictEqual(editorInput.getAttribute("placeholder"), "Enter a prompt");
+
+  // 验证 disable() 恢复原文，enable() 重新翻译
+  domEngine.disable();
+  assert.strictEqual(releaseText.nodeValue, "Release date: 9月 2, 2026");
+  assert.strictEqual(insertText.nodeValue, "Insert: ");
+  assert.strictEqual(promptInput.getAttribute("placeholder"), "Enter a prompt");
+  assert.strictEqual(textarea.getAttribute("placeholder"), "Add stop...");
+
+  domEngine.enable();
+  assert.strictEqual(releaseText.nodeValue, "发布日期：9月 2, 2026");
+  assert.strictEqual(insertText.nodeValue, "插入： ");
+  assert.strictEqual(promptInput.getAttribute("placeholder"), "输入提示词");
+
+  domEngine.stop();
+  reportPass("DOM 引擎行为测试通过（日期、死循环防护、容器保护、placeholder、开关恢复）");
+} catch (err) {
+  reportFailure("DOM 引擎行为测试失败", err.stack || err.message);
+}
+
+// ==================== 6. Manifest 校验 ====================
+try {
+  const manifestPath = path.join(rootDir, "manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  assert.strictEqual(manifest.manifest_version, 3, "manifest_version 必须为 3");
+
+  const referencedFiles = new Set();
+  (manifest.content_scripts || []).forEach((cs) => {
+    (cs.js || []).forEach((f) => referencedFiles.add(f));
+    (cs.css || []).forEach((f) => referencedFiles.add(f));
+  });
+  Object.values(manifest.icons || {}).forEach((f) => referencedFiles.add(f));
+  if (manifest.action) {
+    if (manifest.action.default_popup) referencedFiles.add(manifest.action.default_popup);
+    Object.values(manifest.action.default_icon || {}).forEach((f) => referencedFiles.add(f));
+  }
+
+  for (const rel of referencedFiles) {
+    const abs = path.join(rootDir, rel);
+    assert.ok(fs.existsSync(abs), `manifest 引用的文件不存在: ${rel}`);
+  }
+
+  const popupHtml = fs.readFileSync(path.join(rootDir, "popup.html"), "utf8");
+  assert.ok(!/<script(?![^>]*\bsrc=)/i.test(popupHtml), "popup.html 不得包含内联 <script>（MV3 CSP）");
+
+  reportPass(`manifest.json 校验通过（v${manifest.version}，共校验 ${referencedFiles.size} 个引用文件）`);
+} catch (err) {
+  reportFailure("manifest.json 校验失败", err.stack || err.message);
+}
+
+// ==================== 7. 隐私与敏感信息静态扫描 ====================
+function listTextFiles(dir) {
+  const skipDirs = new Set([".git", "node_modules"]);
+  const binaryExts = new Set([".png", ".jpg", ".jpeg", ".gif", ".ico", ".zip", ".crx", ".pem"]);
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (skipDirs.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...listTextFiles(full));
+    } else {
+      const ext = path.extname(entry.name).toLowerCase();
+      if (!binaryExts.has(ext)) out.push(full);
+    }
+  }
+  return out;
+}
+
+const privacyIssues = [];
+const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const allowedEmailSuffixes = ["@example.com", "@users.noreply.github.com"];
+const localPathRe = /(?:[A-Za-z]:\\Users\\|\/Users\/|\/home\/)/;
+const apiKeyRe = /(?:AIza[0-9A-Za-z\-_]{35}|ghp_[0-9A-Za-z]{36}|sk-[0-9A-Za-z]{20,})/;
+
+for (const file of listTextFiles(rootDir)) {
+  const rel = path.relative(rootDir, file);
+  const content = fs.readFileSync(file, "utf8");
+  const emails = content.match(emailRe) || [];
+  for (const em of emails) {
+    if (!allowedEmailSuffixes.some((suf) => em.toLowerCase().endsWith(suf))) {
+      privacyIssues.push(`${rel}: 发现疑似真实邮箱 ${em}`);
+    }
+  }
+  if (localPathRe.test(content)) {
+    privacyIssues.push(`${rel}: 发现疑似本地用户目录路径`);
+  }
+  if (apiKeyRe.test(content)) {
+    privacyIssues.push(`${rel}: 发现疑似密钥或令牌`);
+  }
+}
+
+if (privacyIssues.length > 0) {
+  reportFailure("隐私静态扫描发现问题", privacyIssues);
+} else {
+  reportPass("隐私静态扫描通过（未发现真实邮箱、本地路径或密钥）");
+}
+
+if (failed) {
+  console.error("\n测试存在失败项。");
+  process.exit(1);
+}
+console.log("\n全部测试通过！");

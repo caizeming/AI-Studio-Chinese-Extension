@@ -1,12 +1,29 @@
 {
   "manifest_version": 3,
   "name": "Google AI Studio 汉化插件",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "将 Google AI Studio (aistudio.google.com) 的界面英文字符串替换为中文。",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Google AI Studio 汉化插件",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
   "content_scripts": [
     {
       "matches": [
-        "*://aistudio.google.com/*"
+        "https://aistudio.google.com/*"
       ],
       "js": [
         "content.js"
