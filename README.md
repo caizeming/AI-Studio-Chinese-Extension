@@ -3,13 +3,13 @@
 这是一个轻量级的 Edge/Chrome 浏览器扩展，用于将 [Google AI Studio](https://aistudio.google.com/) 的英文界面实时翻译为中文。
 
 ## 功能特点
-* **全局界面汉化**：覆盖侧边栏、Playground（实验场）、Build 应用库、模型选择面板、运行设置、环境设置等主要界面。
+* **全局界面汉化**：覆盖侧边栏、Playground（实验场）、Images/Video/Audio/Live/Decisions 模式、运行设置与安全设置、模型选择面板、Build 应用库与 Build IDE、用户设置、命令面板与快捷键、管理与仪表板（用量、智能体、API 日志）等主要界面。
 * **一键开关与无损恢复**：点击浏览器工具栏的扩展图标即可随时暂停或恢复汉化，暂停时自动将已翻译的界面文本与占位符还原为英文，无需刷新页面。
 * **实时动态翻译**：支持单页应用（SPA）异步加载的内容；Angular 重新渲染把文本改回英文后会自动重新翻译。
-* **内容与图标保护**：自动跳过代码块（`<code>` / `<pre>`）、代码编辑器（Monaco / CodeMirror）、图标字体（Material / Google Symbols）、输入框内容以及对话/Markdown 内容区域，避免误翻用户提示词、模型回复与代码。
-* **安全属性翻译**：仅翻译输入框占位符（`placeholder`）。为避免与页面 tooltip 系统冲突导致卡死，不翻译 `title` / `aria-label` / `data-tooltip` 属性。
+* **内容与图标保护**：自动跳过代码块（`<code>` / `<pre>`）、代码编辑器（Monaco / CodeMirror）、文件树（`<mat-tree>`）、图标字体（Material / Google Symbols）、输入框内容以及对话/Markdown 内容区域，避免误翻用户提示词、模型回复、文件/目录名与代码。
+* **安全属性翻译**：仅翻译输入框占位符（`placeholder`，兼容 `<input>` / `<textarea>` 与 `contenteditable` 提示词框，跳过受保护容器内部）。为避免与页面 tooltip 系统冲突导致卡死，不翻译 `title` / `aria-label` / `data-tooltip` 属性。
 * **智能匹配引擎**：
-  * 精确词典匹配（约 370 条词条，直撇号 `'` 与弯撇号 `’` 自动归一化，换行与连续空白自动归一化）。
+  * 精确词典匹配（约 540 条词条，直撇号 `'` 与弯撇号 `’` 自动归一化，换行与连续空白自动归一化）。
   * 前缀规则：处理 `Release date: 9月 2, 2026` 这类动态拼接文本（中英混排日期同样生效）。
   * 正则规则：处理相对时间（`4 months ago` → `4 个月前`）、分页（`1 – 10 of 137`）、创建日期（支持中/英/ISO 格式）、模型指向以及常见模型版本描述模板。
   * token 兜底：翻译句子中的 `Input:` / `Output:` 等片段。

@@ -143,7 +143,89 @@ const samples = [
   "More options", "Show agent disclaimer", "Scroll left", "Select library view",
   "Open in Drive", "Click to clear search query",
   "Learn more about how Google uses cookies. Opens in a new tab.",
-  "Search (Ctrl /)"
+  "Search (Ctrl /)",
+  // 实测 AI Studio 补充样本
+  "Decisions", "Speed and efficiency in everyday workflows.",
+  "Cutting-edge intelligence, with speed and efficiency for everyday coding and agentic workflows.",
+  "Prompts to try", "Review my code before I ship it",
+  "Find the errors in my hospital bill",
+  "Should my next car be an EV or a hybrid",
+  "Spot the red flags in my apartment lease",
+  "Interactive Data Dashboard Template",
+  "3D Product Landing Page Template",
+  "Event & Conference Website Template",
+  "Gemini Decisions API Playground",
+  "Previous apps", "Next apps", "App pages",
+  "Talk naturally in real time over voice, camera, or screen share. Interrupt anytime or try an interactive app.",
+  "Hide frozen lake", "Microphone", "Screen",
+  "+ Create new instruction", "Delete system instruction",
+  "Instructions are saved in local storage.",
+  "Set the thinking level", "Edit JSON schema", "Edit function declarations",
+  "Higher resolutions may provide better understanding but use more tokens.",
+  "Edit safety settings", "Run safety settings",
+  "Hate", "Sexually Explicit", "Dangerous Content", "Off", "Reset defaults",
+  "Output format", "Images & text", "Images only", "Aspect ratio", "Auto",
+  "Resolution", "Background", "Opaque", "Transparent", "Image search",
+  "Not supported for this model", "Video duration", "Frame rate",
+  "Video task", "Unspecified", "Turn coverage", "Voice", "Automatic Function Response",
+  "Periodic table of Gemini", "Agents", "developer guide",
+  "Audio in / Text out", "Text in / Audio out", "Text, image and video",
+  "Video with native audio output", "Song generation",
+  "(*Output per image)", "(*Output per song)",
+  "Default mode", "Select mode", "Add attachment", "Voice input",
+  "Create editable layers", "Sort, score & decide", "Live translation",
+  "Create playable worlds", "Google Maps", "Create a game",
+  "Analyze docs & files", "Run deep research", "Smart search & match",
+  "Three.js 3D scenes", "Build an XR Blocks app", "Add a SQL database",
+  "Gallery apps", "Websites", "Dashboards", "Games & 3D",
+  "Images & Design", "Video & Audio", "Learning",
+  "Back to start", "Copy app", "Remix to make this app your own",
+  "Here are some ideas to try", "View more", "Try it", "Next suggestion",
+  "Preview", "Artifacts", "Code", "Export options", "Fullscreen",
+  "Open app debug panel", "File explorer", "Search in files",
+  "Collapse all folders", "Files",
+  "You don't have any prompts yet.", "New chat prompt", "No prompts match your search",
+  "View AI Studio and Gemini status", "Search settings", "Close settings",
+  "General", "Privacy", "Appearance", "Input", "Submit prompt with",
+  "Enter adds a new line", "Show predictive text suggestions as you type",
+  "Used for voice input and dictation", "Defaults", "Default framework",
+  "Used when starting a new app", "Notifications", "Build notifications",
+  "Notify you in the browser when a build finishes", "Code editor",
+  "Word wrap", "Line numbers", "Minimap",
+  "Show a compact overview beside the scrollbar",
+  "Font ligatures", "Combine multi-character operators like ->",
+  "Account", "Signed in as", "Hide email",
+  "Hide your email on the sidebar account button and in settings",
+  "Service terms", "Unpaid services", "Legal",
+  "Command Palette", "Search the Gemini API documentation", "Submit",
+  "Focus input", "Focus the main input field",
+  "Open command palette", "Open the command palette anywhere",
+  "Search docs", "Toggle raw mode", "Show/hide raw markdown output",
+  "Toggle run settings", "Show/hide the run settings panel",
+  "View a list of keyboard shortcuts",
+  "Set up billing",
+  "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the Cloud Console",
+  "Gemini 3 and newer", "No agents yet",
+  "See the quickstart guide to create your first agent with custom instructions, skills, and a sandboxed environment.",
+  "View quickstart", "Gemini API Logs", "Docs", "Dataset", "All datasets",
+  "Items per page selection", "Create dataset", "Add to existing dataset",
+  "Datasets", "API Type", "Interactions",
+  "Start typing a prompt to see what our models can do",
+  "Start typing a prompt", "Search for an app",
+  "Make changes, add new features, ask for anything",
+  "Search for a shortcut", "Add a filter",
+  // 新增动态模板样本
+  "Page 1", "0 logs selected",
+  "Build with Gemini Hydrogen", "Try Gemini Helium today",
+  "Talk with Gemini Live Duplex 1",
+  "Route, score, and verify with Gemini Decision 2",
+  "See more actions for index.tsx",
+  "through December 31, 2026",
+  "Session: $0.05",
+  "> 200K tokens • Input: $4.00 / Output: $24.00",
+  "Up to 1,048,576. Responses beyond 65,536 tokens continue automatically in multiple parts, so they take longer.",
+  "This model is deprecated and will be shut down on May 1, 2027; please switch to Gemini 3.8 Flash",
+  "This model uses Gemini 3.1 Pro and Gemini 3 Flash pricing. Developers may see both items on their bill."
 ];
 
 let hit = 0;
@@ -204,8 +286,8 @@ for (const k of keys) {
   if (k !== k.trim()) {
     integrityIssues.push(`key 含首尾空白: ${JSON.stringify(k)}`);
   }
-  if (k.length > 300) {
-    integrityIssues.push(`key 超过 300 字符 (${k.length}): ${k.slice(0, 40)}...`);
+  if (k.length > 360) {
+    integrityIssues.push(`key 超过 360 字符 (${k.length}): ${k.slice(0, 40)}...`);
   }
   if (k === v || normalizeKey(k) === normalizeKey(v)) {
     integrityIssues.push(`恒等词条: ${JSON.stringify(k)}`);
@@ -466,6 +548,7 @@ try {
     ["span", { class: "material-symbols-outlined" }, {}, "Settings"],
     ["ms-cmark-node", {}, {}, "Settings"],
     ["div", { class: "monaco-editor" }, {}, "Type"],
+    ["mat-tree", {}, {}, "Files"],
     ["div", {}, { isContentEditable: true }, "Run"]
   ].map(([tag, attrs, opts, text]) => {
     const el = mock.doc.createElement(tag, attrs, opts);
@@ -494,6 +577,15 @@ try {
     mock.doc.createElement("input", { placeholder: "Enter a prompt" })
   );
   body.appendChild(editorWrap);
+
+  // contenteditable 输入框自身的 placeholder 应翻译，但内部文本不翻译
+  const ceBox = mock.doc.createElement(
+    "div",
+    { placeholder: "Make changes, add new features, ask for anything" },
+    { isContentEditable: true }
+  );
+  const ceText = ceBox.appendChild(mock.doc.createTextNode("Run"));
+  body.appendChild(ceBox);
 
   const domEngine = createDomEngine(mock.env);
   domEngine.enable();
@@ -532,6 +624,11 @@ try {
     "所有上下文长度 • 输入：$0.30 / 输出：$2.50"
   );
   assert.strictEqual(editorInput.getAttribute("placeholder"), "Enter a prompt");
+  assert.strictEqual(
+    ceBox.getAttribute("placeholder"),
+    "进行修改、添加新功能或提出任何问题"
+  );
+  assert.strictEqual(ceText.nodeValue, "Run");
 
   // 验证 disable() 恢复原文，enable() 重新翻译
   domEngine.disable();

@@ -439,7 +439,195 @@ const dictionary = {
   "just now": "刚刚",
   "a minute ago": "1 分钟前",
   "an hour ago": "1 小时前",
-  "yesterday": "昨天"
+  "yesterday": "昨天",
+
+  // === 侧边栏与推广横幅（实测补充） ===
+  "Decisions": "决策",
+  "Speed and efficiency in everyday workflows.": "在日常工作流中兼顾速度与效率。",
+
+  // === Playground 空状态、示例提示与 Live 模式 ===
+  "Cutting-edge intelligence, with speed and efficiency for everyday coding and agentic workflows.": "前沿智能水平，在日常编程与智能体工作流中兼顾速度与效率。",
+  "Prompts to try": "试试这些提示词",
+  "Review my code before I ship it": "在发布前审查我的代码",
+  "Find the errors in my hospital bill": "查找医院账单中的错误",
+  "Should my next car be an EV or a hybrid": "我的下一辆车该选纯电还是混动",
+  "Spot the red flags in my apartment lease": "找出租房合同中的风险条款",
+  "Interactive Data Dashboard Template": "交互式数据仪表板模板",
+  "3D Product Landing Page Template": "3D 产品落地页模板",
+  "Event & Conference Website Template": "活动与会议网站模板",
+  "Gemini Decisions API Playground": "Gemini Decisions API 实验场",
+  "Previous apps": "上一组应用",
+  "Next apps": "下一组应用",
+  "App pages": "应用分页",
+  "Talk naturally in real time over voice, camera, or screen share. Interrupt anytime or try an interactive app.": "通过语音、摄像头或屏幕共享进行自然的实时对话。可随时打断，或体验交互式应用。",
+  "Hide frozen lake": "隐藏冰湖背景",
+  "Microphone": "麦克风",
+  "Screen": "屏幕",
+
+  // === Run settings 与子面板（文本 / 图像 / 视频 / Live） ===
+  "+ Create new instruction": "+ 创建新指令",
+  "Delete system instruction": "删除系统指令",
+  "Instructions are saved in local storage.": "指令保存在浏览器本地存储中。",
+  "Set the thinking level": "设置思考级别",
+  "Edit JSON schema": "编辑 JSON Schema",
+  "Edit function declarations": "编辑函数声明",
+  "Higher resolutions may provide better understanding but use more tokens.": "更高的分辨率可提升理解效果，但会消耗更多词元。",
+  "Edit safety settings": "编辑安全设置",
+  "Run safety settings": "运行安全设置",
+  "Hate": "仇恨言论",
+  "Sexually Explicit": "色情内容",
+  "Dangerous Content": "危险内容",
+  "Off": "关闭",
+  "Reset defaults": "重置默认值",
+  "Output format": "输出格式",
+  "Images & text": "图片与文本",
+  "Images only": "仅图片",
+  "Aspect ratio": "宽高比",
+  "Auto": "自动",
+  "Resolution": "分辨率",
+  "Background": "背景",
+  "Opaque": "不透明",
+  "Transparent": "透明",
+  "Image search": "图片搜索",
+  "Not supported for this model": "此模型不支持",
+  "Video duration": "视频时长",
+  "Frame rate": "帧率",
+  "Video task": "视频任务",
+  "Unspecified": "未指定",
+  "Turn coverage": "轮次覆盖",
+  "Voice": "语音",
+  "Automatic Function Response": "自动函数响应",
+
+  // === 模型选择面板补充 ===
+  "Periodic table of Gemini": "Gemini 模型元素周期表",
+  "Agents": "智能体",
+  "developer guide": "开发者指南",
+  "Audio in / Text out": "音频输入 / 文本输出",
+  "Text in / Audio out": "文本输入 / 音频输出",
+  "Text, image and video": "文本、图片与视频",
+  "Video with native audio output": "带原生音频输出的视频",
+  "Song generation": "歌曲生成",
+  "(*Output per image)": "（*按每张图片输出计费）",
+  "(*Output per song)": "（*按每首歌曲输出计费）",
+
+  // === Build 页面与 Build IDE 工作区 ===
+  "Default mode": "默认模式",
+  "Select mode": "选择模式",
+  "Add attachment": "添加附件",
+  "Voice input": "语音输入",
+  "Create editable layers": "创建可编辑图层",
+  "Sort, score & decide": "排序、评分与决策",
+  "Live translation": "实时翻译",
+  "Create playable worlds": "创建可游玩世界",
+  "Google Maps": "Google 地图",
+  "Create a game": "创建游戏",
+  "Analyze docs & files": "分析文档与文件",
+  "Run deep research": "运行深度研究",
+  "Smart search & match": "智能搜索与匹配",
+  "Three.js 3D scenes": "Three.js 3D 场景",
+  "Build an XR Blocks app": "构建 XR Blocks 应用",
+  "Add a SQL database": "添加 SQL 数据库",
+  "Gallery apps": "应用库应用",
+  "Websites": "网站",
+  "Dashboards": "仪表板",
+  "Games & 3D": "游戏与 3D",
+  "Images & Design": "图像与设计",
+  "Video & Audio": "视频与音频",
+  "Learning": "学习",
+  "Back to start": "返回开始页",
+  "Copy app": "复制应用",
+  "Remix to make this app your own": "二次创作以拥有此应用",
+  "Here are some ideas to try": "这里有一些可以尝试的想法",
+  "View more": "查看更多",
+  "Try it": "试一试",
+  "Next suggestion": "下一条建议",
+  "Preview": "预览",
+  "Artifacts": "产物",
+  "Code": "代码",
+  "Export options": "导出选项",
+  "Fullscreen": "全屏",
+  "Open app debug panel": "打开应用调试面板",
+  "File explorer": "文件浏览器",
+  "Search in files": "在文件中搜索",
+  "Collapse all folders": "折叠所有文件夹",
+  "Files": "文件",
+
+  // === Library / 历史记录空状态 ===
+  "You don't have any prompts yet.": "你还没有任何提示词。",
+  "New chat prompt": "新建对话提示词",
+  "No prompts match your search": "没有匹配搜索条件的提示词",
+
+  // === 设置菜单、用户设置弹窗与命令面板 ===
+  "View AI Studio and Gemini status": "查看 AI Studio 与 Gemini 状态",
+  "Search settings": "搜索设置",
+  "Close settings": "关闭设置",
+  "General": "常规",
+  "Privacy": "隐私",
+  "Appearance": "外观",
+  "Input": "输入",
+  "Submit prompt with": "提交提示词方式",
+  "Enter adds a new line": "按 Enter 换行",
+  "Show predictive text suggestions as you type": "输入时显示预测文本建议",
+  "Used for voice input and dictation": "用于语音输入与听写",
+  "Defaults": "默认项",
+  "Default framework": "默认框架",
+  "Used when starting a new app": "创建新应用时使用",
+  "Notifications": "通知",
+  "Build notifications": "构建通知",
+  "Notify you in the browser when a build finishes": "构建完成时在浏览器中通知你",
+  "Code editor": "代码编辑器",
+  "Word wrap": "自动换行",
+  "Line numbers": "行号",
+  "Minimap": "缩略图",
+  "Show a compact overview beside the scrollbar": "在滚动条旁显示代码缩略概览",
+  "Font ligatures": "字体连字",
+  "Combine multi-character operators like ->": "合并多字符运算符（如 ->）",
+  "Account": "账号",
+  "Signed in as": "当前登录账号",
+  "Hide email": "隐藏邮箱",
+  "Hide your email on the sidebar account button and in settings": "在侧边栏账号按钮和设置中隐藏邮箱",
+  "Service terms": "服务条款",
+  "Unpaid services": "免费服务",
+  "Legal": "法律信息",
+  "Command Palette": "命令面板",
+  "Search the Gemini API documentation": "搜索 Gemini API 文档",
+  "Submit": "提交",
+  "Focus input": "聚焦输入框",
+  "Focus the main input field": "将光标聚焦到主输入框",
+  "Open command palette": "打开命令面板",
+  "Open the command palette anywhere": "在任意位置打开命令面板",
+  "Search docs": "搜索文档",
+  "Toggle raw mode": "切换原始模式",
+  "Show/hide raw markdown output": "显示/隐藏原始 Markdown 输出",
+  "Toggle run settings": "切换运行设置",
+  "Show/hide the run settings panel": "显示/隐藏运行设置面板",
+  "View a list of keyboard shortcuts": "查看键盘快捷键列表",
+
+  // === 管理 / 仪表板 / 用量 / 智能体 / 日志 ===
+  "Set up billing": "设置计费",
+  "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the Cloud Console": "用量数据最多可能需要 15 分钟更新。此处显示的是 API 用量，不包含 AI Studio 界面使用量（未选择 API 密钥时免费）。如需查看延迟/流量数据及按方法筛选，请访问 Cloud Console。",
+  "Gemini 3 and newer": "Gemini 3 及更新版本",
+  "No agents yet": "暂无智能体",
+  "See the quickstart guide to create your first agent with custom instructions, skills, and a sandboxed environment.": "请参阅快速入门指南，使用自定义指令、技能和沙盒环境创建你的第一个智能体。",
+  "View quickstart": "查看快速入门",
+  "Gemini API Logs": "Gemini API 日志",
+  "Docs": "文档",
+  "Dataset": "数据集",
+  "All datasets": "全部数据集",
+  "Items per page selection": "每页显示数量",
+  "Create dataset": "创建数据集",
+  "Add to existing dataset": "添加到现有数据集",
+  "Datasets": "数据集",
+  "API Type": "API 类型",
+  "Interactions": "交互",
+
+  // === 占位符（placeholder）补充 ===
+  "Start typing a prompt to see what our models can do": "开始输入提示词，看看我们的模型能做些什么",
+  "Start typing a prompt": "开始输入提示词",
+  "Search for an app": "搜索应用",
+  "Make changes, add new features, ask for anything": "进行修改、添加新功能或提出任何问题",
+  "Search for a shortcut": "搜索快捷键",
+  "Add a filter": "添加筛选条件"
 };
 
 // ==================== 2. 前缀规则 ====================
@@ -448,11 +636,12 @@ const prefixRules = [
   ["Search (", "搜索 ("],
   ["Release date: ", "发布日期："],
   ["Knowledge cut off: ", "知识截止日期："],
-  ["All context lengths", "所有上下文长度"]
+  ["All context lengths", "所有上下文长度"],
+  ["Session: ", "会话："]
 ];
 
 // ==================== 3. 正则规则 ====================
-// 处理相对时间、分页、动态日期与模型版本文案（仅对短文本生效，避免误伤对话内容）
+// 处理相对时间、分页、动态日期、模型版本与状态提示文案（锚定匹配，避免误伤对话内容）
 const regexRules = [
   [/^(\d+)\s+seconds?\s+ago$/, (m) => `${m[1]} 秒前`],
   [/^(\d+)\s+minutes?\s+ago$/, (m) => `${m[1]} 分钟前`],
@@ -465,6 +654,17 @@ const regexRules = [
   [/^Created\s+(\d{4}年.+|[A-Z][a-z]{2,8}\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})$/, (m) => `创建于 ${m[1]}`],
   [/^Points to\s+((?=[a-z0-9._-]*[-0-9])[a-z0-9][a-z0-9._-]+)$/, (m) => `指向 ${m[1]}`],
   [/^Go to step\s+(\d+)$/, (m) => `前往步骤 ${m[1]}`],
+  [/^Page\s+(\d+)$/, (m) => `第 ${m[1]} 页`],
+  [/^([\d,]+)\s+logs?\s+selected$/, (m) => `已选择 ${m[1]} 条日志`],
+  [/^Build with\s+(Gemini[\w.\-\s]{0,30})$/, (m) => `使用 ${m[1]} 构建`],
+  [/^Try\s+(Gemini[\w.\-\s]{0,30})\s+today$/, (m) => `立即体验 ${m[1]}`],
+  [/^Talk with\s+(Gemini[\w.\-\s]{0,30})$/, (m) => `与 ${m[1]} 对话`],
+  [/^Route, score, and verify with\s+(.{2,40})$/, (m) => `使用 ${m[1]} 进行路由、评分与验证`],
+  [/^See more actions for\s+(.{1,60})$/, (m) => `查看 ${m[1]} 的更多操作`],
+  [/^through\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})$/, (m) => `截至 ${m[1]}`],
+  [/^Up to\s+([\d,]+)\.\s*Responses beyond\s+([\d,]+)\s+tokens continue automatically in multiple parts, so they take longer\.$/, (m) => `最高支持 ${m[1]}。超过 ${m[2]} 词元的回复会自动分多段继续输出，因此耗时更长。`],
+  [/^This model is deprecated and will be shut down on\s+([^;]+);\s*please switch to\s+(.+)$/, (m) => `此模型已弃用，将于 ${m[1]} 停用；请切换至 ${m[2]}`],
+  [/^This model uses\s+(.+?)\s+pricing\.\s*Developers may see both items on their bill\.$/, (m) => `此模型采用 ${m[1]} 的计费标准。开发者可能会在账单中同时看到这两项费用。`],
   [/^(Gemini\s+[\w.\-\s]{1,30})\s+is\s+here$/, (m) => `${m[1]} 闪亮登场`],
   [/^Upload & understand images with (.{2,40})$/, (m) => `使用 ${m[1]} 上传并理解图片`],
   [/^Lightning-fast responses with (.{2,40})$/, (m) => `使用 ${m[1]} 获得闪电般的快速响应`],
@@ -476,8 +676,12 @@ const regexRules = [
 // ==================== 4. token 兜底替换 ====================
 // 整句匹配失败后，替换句中个别英文 token（无变化则返回 null）
 const tokenRules = [
-  [/Input:\s*\$/g, "输入：$"],
-  [/Output:\s*\$/g, "输出：$"]
+  [/^([<>]=?\s*[\d,.]+[KMB]?)\s+tokens\b/, "$1 词元"],
+  [/\bInput:\s*\$/g, "输入：$"],
+  [/\bOutput:\s*\$/g, "输出：$"],
+  [/\bper 1M tokens\b/g, "每 100 万词元"],
+  [/\(\*Output per image\)/g, "（*按每张图片输出计费）"],
+  [/\(\*Output per song\)/g, "（*按每首歌曲输出计费）"]
 ];
 
 // ==================== 翻译核心（无 DOM 依赖，可在 Node.js 中单测） ====================
@@ -526,7 +730,7 @@ function translateText(text) {
     return exact;
   }
 
-  // 前缀规则与正则规则（短文本限定，避免误伤对话内容）
+  // 前缀规则（短文本限定）
   if (normalized.length <= 80) {
     for (const [prefix, translation] of prefixRules) {
       if (normalized.startsWith(prefix)) {
@@ -535,6 +739,9 @@ function translateText(text) {
         return result !== text && result !== normalized ? result : null;
       }
     }
+  }
+  // 锚定正则规则（支持稍长的模型弃用/分段输出提示）
+  if (normalized.length <= 180) {
     for (const [re, fn] of regexRules) {
       const m = normalized.match(re);
       if (m) {
@@ -559,11 +766,11 @@ const TRANSLATABLE_ATTRS = ["placeholder"];
 const ATTR_SELECTOR = TRANSLATABLE_ATTRS.map((a) => `[${a}]`).join(",");
 // 流式回复/长文本会随每次 characterData 变更被反复全量处理，导致 O(n²) 卡顿；
 // 超过此长度的文本视为内容（而非 UI 标签），跳过翻译。
-const MAX_TEXT_LEN = 300;
+const MAX_TEXT_LEN = 360;
 
-// 子树跳过标签：脚本、样式、代码、图标组件等，其文本与后代属性都不翻译
+// 子树跳过标签：脚本、样式、代码、图标组件与文件树等，其文本与后代属性都不翻译
 const SKIP_CONTAINER_TAGS = new Set([
-  "SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "KBD", "SAMP", "SVG", "MAT-ICON"
+  "SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "KBD", "SAMP", "SVG", "MAT-ICON", "MAT-TREE"
 ]);
 // 仅跳过文本内容（不跳过自身 placeholder 属性）的标签
 const SKIP_TEXT_TAGS = new Set(["INPUT", "TEXTAREA"]);
@@ -652,14 +859,19 @@ function createDomEngine(env = {}) {
     return false;
   }
 
-  function shouldSkipContainer(el) {
+  function shouldSkipNonEditableContainer(el) {
     if (!el || el.nodeType !== NODE_ELEMENT) return false;
-    if (el.isContentEditable) return true;
     const tag = (el.tagName || "").toUpperCase();
     if (SKIP_CONTAINER_TAGS.has(tag)) return true;
     if (hasIconClass(el)) return true;
     if (matchesSkipSelector(el)) return true;
     return false;
+  }
+
+  function shouldSkipContainer(el) {
+    if (!el || el.nodeType !== NODE_ELEMENT) return false;
+    if (el.isContentEditable) return true;
+    return shouldSkipNonEditableContainer(el);
   }
 
   function shouldSkipTextParent(el) {
@@ -739,10 +951,11 @@ function createDomEngine(env = {}) {
     processedText.set(node, original);
   }
 
-  // 翻译元素的可翻译属性（允许 INPUT / TEXTAREA 的 placeholder，但跳过其所在的被保护容器）
+  // 翻译元素的可翻译属性（允许 INPUT / TEXTAREA / contenteditable 自身的 placeholder，
+  // 但跳过代码块、编辑器、文件树等受保护容器及其后代）
   function translateElement(el) {
     if (!el || el.nodeType !== NODE_ELEMENT) return;
-    if (shouldSkipContainer(el) || isInsideSkippedContainer(el)) return;
+    if (shouldSkipNonEditableContainer(el) || isInsideSkippedContainer(el)) return;
 
     for (const attr of TRANSLATABLE_ATTRS) {
       if (!el.hasAttribute || !el.hasAttribute(attr)) continue;
@@ -776,7 +989,11 @@ function createDomEngine(env = {}) {
       return;
     }
     if (rootNode.nodeType !== NODE_ELEMENT) return;
-    if (shouldSkipContainer(rootNode) || isInsideSkippedContainer(rootNode)) return;
+    if (shouldSkipNonEditableContainer(rootNode) || isInsideSkippedContainer(rootNode)) return;
+    if (rootNode.isContentEditable) {
+      translateElement(rootNode);
+      return;
+    }
 
     const walker = doc.createTreeWalker(
       rootNode,
