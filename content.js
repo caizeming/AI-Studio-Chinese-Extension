@@ -8,9 +8,11 @@
 //   4. token 兜底替换：Input:/Output: 等无法整句匹配的片段
 //   5. 属性翻译：仅 placeholder（title/aria-label/data-tooltip 与 tooltip 系统冲突会卡死，已禁用）
 //   6. characterData 监听：Angular 重新渲染把文本改回英文后自动重译
-//   7. 防重复/防循环：已含中文的文本直接跳过
+//   7. 防重复/防循环：WeakMap 记录已处理文本 + 写回前判等 + 丢弃自身 mutation
+//   8. 内容保护：跳过代码块、图标字体、代码编辑器与对话消息区，避免误翻
+//   9. 开关支持：配合 popup 与 chrome.storage.local 支持即时暂停与恢复原文
 //
-// 文件结构：词典与规则在前（无 DOM 依赖，可用 Node.js 单独测试），DOM 引擎在后。
+// 文件结构：词典与规则在前（无 DOM 依赖，可用 Node.js 单独测试），DOM 引擎工厂在后。
 // =====================================================================
 
 // ==================== 1. 精确匹配词典 ====================
@@ -58,13 +60,12 @@ const dictionary = {
   "Products and apps": "产品与应用",
   "Gemini App": "Gemini 应用",
   "Chat with Gemini": "与 Gemini 聊天",
-  "Google Antigravity": "Google Antigravity",
   "Our agentic development platform": "我们的智能体开发平台",
 
   // === 通用状态与提示 ===
   "Page not found": "页面未找到",
   "Check that the URL was entered correctly and try again": "请检查 URL 输入是否正确后重试",
-  "Go to library": "前往媒体库",
+  "Go to library": "前往我的库",
   "Google AI Studio uses cookies from Google to deliver and enhance the quality of its services and to analyze traffic.": "Google AI Studio 使用 Google 的 Cookie 来提供和改进服务并分析流量。",
   "OK, got it": "知道了",
   "Learn more": "了解更多",
@@ -80,8 +81,8 @@ const dictionary = {
   "New chat": "新对话",
   "New Chat": "新对话",
   "Already in a new chat": "已在新对话中",
-  "Link an API key to unlock Antigravity Agent Preview": "关联 API 密钥以解锁 Antigravity Agent Preview",
-  "Antigravity Agent Preview is available via an API key. Link an API key to get started.": "Antigravity Agent Preview 需通过 API 密钥使用，关联一个 API 密钥即可开始。",
+  "Link an API key to unlock Antigravity Agent Preview": "关联 API 密钥以解锁 Antigravity 智能体预览",
+  "Antigravity Agent Preview is available via an API key. Link an API key to get started.": "Antigravity 智能体预览需通过 API 密钥使用，关联一个 API 密钥即可开始。",
   "Link API Key": "关联 API 密钥",
   "Antigravity Agent Preview": "Antigravity 智能体预览",
   "Drop files here": "将文件拖放到此处",
@@ -107,7 +108,7 @@ const dictionary = {
   "Filesystem tools": "文件系统工具",
   "Filesystem tools are always enabled for this agent": "此智能体始终启用文件系统工具",
   "Remove Code execution": "移除代码执行",
-  "Remove Grounding with Google Search": "移除 Google 搜索 Grounding",
+  "Remove Grounding with Google Search": "移除基于 Google 搜索",
   "Remove URL context": "移除 URL 上下文",
   "Remove Filesystem tools": "移除文件系统工具",
 
@@ -171,7 +172,7 @@ const dictionary = {
   "Google AI models may make mistakes, so double-check outputs.": "Google AI 模型可能会犯错，请仔细核对输出内容。",
 
   // === 媒体与文件上传 ===
-  "Insert: ": "插入：",
+  "Insert:": "插入：",
   "Text": "文本",
   "Image": "图片",
   "Video": "视频",
@@ -209,7 +210,7 @@ const dictionary = {
   "Copy": "复制",
   "Skip": "跳过",
   "Next": "下一步",
-  "Back": "上一步",
+  "Back": "返回",
   "Done": "完成",
   "Pin": "置顶",
   "Remix": "二次创作",
@@ -232,8 +233,6 @@ const dictionary = {
   "Safety settings": "安全设置",
   "Edit": "编辑",
   "Advanced settings": "高级设置",
-  "Top K": "Top K",
-  "Top P": "Top P",
   "Maximum output tokens": "最大输出词元数",
   "Tokens": "词元 (Tokens)",
   "Media resolution": "媒体分辨率",
@@ -351,8 +350,8 @@ const dictionary = {
   "Fast image generation & editing with Nano Banana 2": "使用 Nano Banana 2 快速生成和编辑图片",
   "Real-time voice with the Gemini Live API": "使用 Gemini Live API 进行实时语音",
   "Turn images into cinematic video with Veo 3": "使用 Veo 3 将图片转为电影感视频",
-  "Access real-time info with Search Grounding": "通过搜索 Grounding 获取实时信息",
-  "Access real-time info with Maps Grounding": "通过地图 Grounding 获取实时信息",
+  "Access real-time info with Search Grounding": "通过搜索联网获取实时信息",
+  "Access real-time info with Maps Grounding": "通过地图联网获取实时信息",
   "Studio-quality 4K images with Nano Banana Pro": "使用 Nano Banana Pro 生成影棚级 4K 图片",
   "The best Gemini model is chosen automatically": "自动选择最合适的 Gemini 模型",
   "Context-aware chat powered by Gemini": "由 Gemini 驱动的上下文感知聊天",
@@ -420,7 +419,7 @@ const dictionary = {
 
   // === 主要模型描述 ===
   "Our most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows.": "我们最智能的 Flash 模型，专为长周期软件工程、自主智能体和复杂企业工作流而设计。",
-  "Our fastest, most cost-effective 3.5 model for high-throughput execution.": "我们速度最快、性价比最高的 3.5 型号，适合高吞吐量任务。",
+  "Our fastest, most cost-effective 3.5 model for high-throughput execution.": "我们速度最快、性价比最高的 3.5 模型，适合高吞吐量任务。",
   "Our latest SOTA reasoning model with unprecedented depth and nuance, and powerful multimodal understanding and coding capabilities": "我们最新的 SOTA 推理模型，具备前所未有的深度和细腻度，以及强大的多模态理解和编码能力",
   "A real-time speech-to-speech translation model delivering low latency translation for 70+ languages.": "实时语音到语音翻译模型，为 70 多种语言提供低延迟翻译。",
   "Our most cost-efficient model, optimized for high-volume agentic tasks, translation, and simple data processing.": "我们最具成本效益的模型，针对大批量智能体任务、翻译和简单数据处理优化。",
@@ -449,12 +448,11 @@ const prefixRules = [
   ["Search (", "搜索 ("],
   ["Release date: ", "发布日期："],
   ["Knowledge cut off: ", "知识截止日期："],
-  ["All context lengths", "所有上下文长度"],
-  ["Points to ", "指向 "]
+  ["All context lengths", "所有上下文长度"]
 ];
 
 // ==================== 3. 正则规则 ====================
-// 处理相对时间、分页、动态日期等（仅对短文本生效，避免误伤对话内容）
+// 处理相对时间、分页、动态日期与模型版本文案（仅对短文本生效，避免误伤对话内容）
 const regexRules = [
   [/^(\d+)\s+seconds?\s+ago$/, (m) => `${m[1]} 秒前`],
   [/^(\d+)\s+minutes?\s+ago$/, (m) => `${m[1]} 分钟前`],
@@ -464,8 +462,15 @@ const regexRules = [
   [/^(\d+)\s+months?\s+ago$/, (m) => `${m[1]} 个月前`],
   [/^(\d+)\s+years?\s+ago$/, (m) => `${m[1]} 年前`],
   [/^([\d,]+)\s*[–-]\s*([\d,]+)\s+of\s+([\d,]+)$/, (m) => `第 ${m[1]}–${m[2]} 项，共 ${m[3]} 项`],
-  [/^Created\s+(\d{4}年.*)$/, (m) => `创建于 ${m[1]}`],
-  [/^Go to step\s+(\d+)$/, (m) => `前往步骤 ${m[1]}`]
+  [/^Created\s+(\d{4}年.+|[A-Z][a-z]{2,8}\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})$/, (m) => `创建于 ${m[1]}`],
+  [/^Points to\s+((?=[a-z0-9._-]*[-0-9])[a-z0-9][a-z0-9._-]+)$/, (m) => `指向 ${m[1]}`],
+  [/^Go to step\s+(\d+)$/, (m) => `前往步骤 ${m[1]}`],
+  [/^(Gemini\s+[\w.\-\s]{1,30})\s+is\s+here$/, (m) => `${m[1]} 闪亮登场`],
+  [/^Upload & understand images with (.{2,40})$/, (m) => `使用 ${m[1]} 上传并理解图片`],
+  [/^Lightning-fast responses with (.{2,40})$/, (m) => `使用 ${m[1]} 获得闪电般的快速响应`],
+  [/^Summarize & extract info from video with (.{2,40})$/, (m) => `使用 ${m[1]} 汇总和提取视频信息`],
+  [/^Audio transcription with (.{2,40})$/, (m) => `使用 ${m[1]} 转录音频`],
+  [/^Extended reasoning for complex queries with (.{2,40})$/, (m) => `使用 ${m[1]} 对复杂查询进行深度推理`]
 ];
 
 // ==================== 4. token 兜底替换 ====================
@@ -478,7 +483,8 @@ const tokenRules = [
 // ==================== 翻译核心（无 DOM 依赖，可在 Node.js 中单测） ====================
 
 const CJK_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
-const APOSTROPHE_RE = /[\u2018\u2019']/g;
+const ASCII_LETTER_RE = /[A-Za-z]/;
+const APOSTROPHE_RE = /[\u2018\u2019]/g;
 
 function containsChinese(s) {
   return CJK_RE.test(s);
@@ -490,10 +496,12 @@ function normalizeKey(s) {
   return s.replace(APOSTROPHE_RE, "'").replace(/\s+/g, " ");
 }
 
-// 归一化撇号后的词典（弯撇号 ' 与直撇号 ' 互通）
+// 归一化撇号后的词典（弯撇号 ’ 与直撇号 ' 互通），自动过滤恒等映射防止死循环
 const dictMap = new Map();
 for (const [k, v] of Object.entries(dictionary)) {
-  dictMap.set(normalizeKey(k), v);
+  const nk = normalizeKey(k);
+  if (nk === normalizeKey(v)) continue;
+  dictMap.set(nk, v);
 }
 
 function translateExact(text) {
@@ -508,70 +516,197 @@ function applyTokens(text) {
   return out === text ? null : out;
 }
 
-// 综合翻译入口：返回译文，无法翻译返回 null
+// 综合翻译入口：返回译文，无法翻译或结果无变化时返回 null
 function translateText(text) {
-  const exact = translateExact(text);
-  if (exact !== null) return exact;
+  if (typeof text !== "string" || !text) return null;
+  const normalized = normalizeKey(text);
 
-  // 前缀规则（短文本限定）
-  if (text.length <= 80) {
+  const exact = dictMap.get(normalized);
+  if (exact !== undefined && exact !== text && exact !== normalized) {
+    return exact;
+  }
+
+  // 前缀规则与正则规则（短文本限定，避免误伤对话内容）
+  if (normalized.length <= 80) {
     for (const [prefix, translation] of prefixRules) {
-      if (text.startsWith(prefix)) {
-        const rest = text.slice(prefix.length);
-        return translation + (applyTokens(rest) || rest);
+      if (normalized.startsWith(prefix)) {
+        const rest = normalized.slice(prefix.length);
+        const result = translation + (applyTokens(rest) || rest);
+        return result !== text && result !== normalized ? result : null;
       }
     }
-    // 正则规则（短文本限定）
     for (const [re, fn] of regexRules) {
-      const m = text.match(re);
-      if (m) return fn(m);
+      const m = normalized.match(re);
+      if (m) {
+        const result = fn(m);
+        return result !== text && result !== normalized ? result : null;
+      }
     }
   }
 
   // token 兜底
-  return applyTokens(text);
+  const tok = applyTokens(text);
+  return tok !== null && tok !== text ? tok : null;
 }
 
-// ==================== DOM 引擎（浏览器专用） ====================
+// ==================== DOM 引擎（浏览器专用，可通过依赖注入在 Node.js 中测试） ====================
 
-if (typeof document !== "undefined") {
+// 仅翻译 placeholder。
+// title / aria-label / data-tooltip 必须禁用：AI Studio 的 tooltip 系统在鼠标悬停时会
+// 动态读写这些属性，一旦被改写就会与其形成反馈循环，导致靠近图标按钮（如“用户设置”）时
+// 页面卡死。经验证这与是否监听属性变化无关——只要改写这些属性就会触发，故彻底不翻译。
+const TRANSLATABLE_ATTRS = ["placeholder"];
+const ATTR_SELECTOR = TRANSLATABLE_ATTRS.map((a) => `[${a}]`).join(",");
+// 流式回复/长文本会随每次 characterData 变更被反复全量处理，导致 O(n²) 卡顿；
+// 超过此长度的文本视为内容（而非 UI 标签），跳过翻译。
+const MAX_TEXT_LEN = 300;
 
-  // 仅翻译 placeholder。
-  // title / aria-label / data-tooltip 必须禁用：AI Studio 的 tooltip 系统在鼠标悬停时会
-  // 动态读写这些属性，一旦被改写就会与其形成反馈循环，导致靠近图标按钮（如“用户设置”）时
-  // 页面卡死。经验证这与是否监听属性变化无关——只要改写这些属性就会触发，故彻底不翻译。
-  const TRANSLATABLE_ATTRS = ["placeholder"];
-  const ATTR_SELECTOR = TRANSLATABLE_ATTRS.map((a) => `[${a}]`).join(",");
-  // 流式回复/长文本会随每次 characterData 变更被反复全量处理，导致 O(n²) 卡顿；
-  // 超过此长度的文本视为内容（而非 UI 标签），跳过翻译。
-  const MAX_TEXT_LEN = 300;
+// 子树跳过标签：脚本、样式、代码、图标组件等，其文本与后代属性都不翻译
+const SKIP_CONTAINER_TAGS = new Set([
+  "SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "KBD", "SAMP", "SVG", "MAT-ICON"
+]);
+// 仅跳过文本内容（不跳过自身 placeholder 属性）的标签
+const SKIP_TEXT_TAGS = new Set(["INPUT", "TEXTAREA"]);
+// 代码编辑器与 AI Studio 对话/Markdown 内容容器
+const SKIP_CONTAINER_SELECTOR =
+  ".monaco-editor, .cm-editor, .CodeMirror, ms-cmark-node, ms-code-block, ms-text-chunk, ms-thought-chunk";
+const SKIP_CONTAINER_CLASSES = ["monaco-editor", "cm-editor", "CodeMirror"];
+const SKIP_CONTAINER_TAG_NAMES = new Set([
+  "MS-CMARK-NODE", "MS-CODE-BLOCK", "MS-TEXT-CHUNK", "MS-THOUGHT-CHUNK"
+]);
+// Material / Google 图标字体：文本内容是图标连字名（如 "menu_open"/"search"/"code"）
+const ICON_CLASS_RE = /material-symbols|material-icons|google-symbols/i;
 
-  function isEditable(el) {
-    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
-    return el.isContentEditable || /^(TEXTAREA|INPUT)$/.test(el.tagName || "");
+function createDomEngine(env = {}) {
+  const doc = env.document;
+  const win = env.window || (typeof window !== "undefined" ? window : globalThis);
+  const MutationObs =
+    env.MutationObserver || (typeof MutationObserver !== "undefined" ? MutationObserver : null);
+  const raf =
+    env.requestAnimationFrame ||
+    (win && typeof win.requestAnimationFrame === "function"
+      ? win.requestAnimationFrame.bind(win)
+      : (cb) => setTimeout(cb, 16));
+  const caf =
+    env.cancelAnimationFrame ||
+    (win && typeof win.cancelAnimationFrame === "function"
+      ? win.cancelAnimationFrame.bind(win)
+      : clearTimeout);
+  const setTO = env.setTimeout || setTimeout;
+  const clearTO = env.clearTimeout || clearTimeout;
+  const NODE_ELEMENT = (env.Node && env.Node.ELEMENT_NODE) || 1;
+  const NODE_TEXT = (env.Node && env.Node.TEXT_NODE) || 3;
+  const FILTER_ACCEPT = (env.NodeFilter && env.NodeFilter.FILTER_ACCEPT) || 1;
+  const FILTER_REJECT = (env.NodeFilter && env.NodeFilter.FILTER_REJECT) || 2;
+  const FILTER_SKIP = (env.NodeFilter && env.NodeFilter.FILTER_SKIP) || 3;
+  const SHOW_ELEMENT = (env.NodeFilter && env.NodeFilter.SHOW_ELEMENT) || 1;
+  const SHOW_TEXT = (env.NodeFilter && env.NodeFilter.SHOW_TEXT) || 4;
+
+  // 记录已处理值与原文，用于防死循环和关闭开关时无损恢复
+  const processedText = new WeakMap();
+  const originalTextMap = new WeakMap();
+  const originalAttrMap = new WeakMap();
+
+  const pendingText = new Set();
+  const pendingEls = new Set();
+  const pendingRoots = new Set();
+  let scheduled = false;
+  let rafId = 0;
+  let flushTimer = 0;
+  let initTimers = [];
+  let observer = null;
+  let active = false;
+
+  function getParentElement(node) {
+    if (!node) return null;
+    if (node.parentElement) return node.parentElement;
+    if (node.parentNode && node.parentNode.nodeType === NODE_ELEMENT) {
+      return node.parentNode;
+    }
+    return null;
   }
 
-  // Material 图标字体：文本内容是图标连字名（如 "menu_open"/"search"/"code"），
-  // 不能被翻译，否则会破坏图标渲染。
-  function isIconText(node) {
-    const p = node.parentElement;
-    if (!p || !p.getAttribute) return false;
-    const cls = p.getAttribute("class");
-    return typeof cls === "string" && /material-symbols|material-icons/i.test(cls);
+  function hasIconClass(el) {
+    if (!el || !el.getAttribute) return false;
+    const cls = el.getAttribute("class");
+    return typeof cls === "string" && ICON_CLASS_RE.test(cls);
+  }
+
+  function matchesSkipSelector(el) {
+    if (typeof el.matches === "function") {
+      try {
+        if (el.matches(SKIP_CONTAINER_SELECTOR)) return true;
+      } catch (_) {
+        // 忽略非法/不支持的 selector 实现，继续使用属性回退判断
+      }
+    }
+    const tag = (el.tagName || "").toUpperCase();
+    if (SKIP_CONTAINER_TAG_NAMES.has(tag)) return true;
+    const cls = el.getAttribute ? el.getAttribute("class") : "";
+    if (typeof cls === "string" && cls) {
+      const tokens = cls.split(/\s+/);
+      for (const t of SKIP_CONTAINER_CLASSES) {
+        if (tokens.includes(t)) return true;
+      }
+    }
+    return false;
+  }
+
+  function shouldSkipContainer(el) {
+    if (!el || el.nodeType !== NODE_ELEMENT) return false;
+    if (el.isContentEditable) return true;
+    const tag = (el.tagName || "").toUpperCase();
+    if (SKIP_CONTAINER_TAGS.has(tag)) return true;
+    if (hasIconClass(el)) return true;
+    if (matchesSkipSelector(el)) return true;
+    return false;
+  }
+
+  function shouldSkipTextParent(el) {
+    if (!el || el.nodeType !== NODE_ELEMENT) return false;
+    if (shouldSkipContainer(el)) return true;
+    const tag = (el.tagName || "").toUpperCase();
+    return SKIP_TEXT_TAGS.has(tag);
+  }
+
+  function isInsideSkippedContainer(node) {
+    let cur = getParentElement(node);
+    while (cur) {
+      if (shouldSkipContainer(cur)) return true;
+      cur = getParentElement(cur);
+    }
+    return false;
+  }
+
+  function hasAncestorInSet(node, set) {
+    let cur = getParentElement(node);
+    while (cur) {
+      if (set.has(cur)) return true;
+      cur = getParentElement(cur);
+    }
+    return false;
   }
 
   // 翻译单个文本节点（保留首尾空白与图标前缀）
   function translateTextNode(node) {
+    if (!node) return;
     const original = node.nodeValue;
     if (!original || !original.trim()) return;
     if (original.length > MAX_TEXT_LEN) return; // 内容文本（流式回复等），跳过
-    if (containsChinese(original)) return; // 已是中文（或已被翻译），防循环
+    if (processedText.get(node) === original) return; // 已处理过相同文本，防循环
 
-    if (isIconText(node)) return; // 图标字体名，不翻译
+    // 纯中文/数字/符号文本无需进入规则匹配
+    if (!ASCII_LETTER_RE.test(original)) {
+      processedText.set(node, original);
+      return;
+    }
 
-    // 用户正在输入/编辑的区域内的文本跳过
-    const parent = node.parentNode;
-    if (isEditable(parent)) return;
+    // 跳过代码块、图标字体、编辑器、输入框与对话内容容器
+    const parent = getParentElement(node);
+    if (shouldSkipTextParent(parent) || isInsideSkippedContainer(parent)) {
+      processedText.set(node, original);
+      return;
+    }
 
     const core = original.trim();
     const leading = original.slice(0, original.length - original.trimStart().length);
@@ -586,40 +721,83 @@ if (typeof document !== "undefined") {
       body = body.slice(icon.length).trim();
     }
 
-    if (body.length > MAX_TEXT_LEN) return;
+    if (body.length > MAX_TEXT_LEN) {
+      processedText.set(node, original);
+      return;
+    }
 
     const translated = translateText(body);
     if (translated !== null) {
-      node.nodeValue = leading + icon + translated + trailing;
+      const next = leading + icon + translated + trailing;
+      if (next !== original) {
+        originalTextMap.set(node, { original, lastTranslated: next });
+        node.nodeValue = next;
+        processedText.set(node, next);
+        return;
+      }
     }
+    processedText.set(node, original);
   }
 
-  // 翻译元素的可翻译属性
+  // 翻译元素的可翻译属性（允许 INPUT / TEXTAREA 的 placeholder，但跳过其所在的被保护容器）
   function translateElement(el) {
+    if (!el || el.nodeType !== NODE_ELEMENT) return;
+    if (shouldSkipContainer(el) || isInsideSkippedContainer(el)) return;
+
     for (const attr of TRANSLATABLE_ATTRS) {
       if (!el.hasAttribute || !el.hasAttribute(attr)) continue;
       const val = el.getAttribute(attr);
       if (!val || val.length > MAX_TEXT_LEN) continue;
-      if (containsChinese(val)) continue;
+      if (!ASCII_LETTER_RE.test(val)) continue;
       const core = val.trim();
+      if (!core) continue;
       const translated = translateText(core);
       if (translated !== null) {
-        el.setAttribute(attr, val.replace(core, translated));
+        // 使用回调避免 translated 中的 $ 符号被 replace 当作特殊替换模式
+        const next = val.replace(core, () => translated);
+        if (next !== val) {
+          let attrRecords = originalAttrMap.get(el);
+          if (!attrRecords) {
+            attrRecords = new Map();
+            originalAttrMap.set(el, attrRecords);
+          }
+          attrRecords.set(attr, { original: val, lastTranslated: next });
+          el.setAttribute(attr, next);
+        }
       }
     }
   }
 
   // 遍历子树：翻译文本节点与带属性的元素
   function translateDOM(rootNode) {
-    if (rootNode.nodeType === Node.TEXT_NODE) {
+    if (!rootNode) return;
+    if (rootNode.nodeType === NODE_TEXT) {
       translateTextNode(rootNode);
       return;
     }
-    if (rootNode.nodeType !== Node.ELEMENT_NODE) return;
+    if (rootNode.nodeType !== NODE_ELEMENT) return;
+    if (shouldSkipContainer(rootNode) || isInsideSkippedContainer(rootNode)) return;
 
-    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+    const walker = doc.createTreeWalker(
+      rootNode,
+      SHOW_ELEMENT | SHOW_TEXT,
+      {
+        acceptNode(n) {
+          if (n.nodeType === NODE_ELEMENT) {
+            const tag = (n.tagName || "").toUpperCase();
+            if (shouldSkipContainer(n) || SKIP_TEXT_TAGS.has(tag)) {
+              return FILTER_REJECT;
+            }
+            return FILTER_SKIP;
+          }
+          return FILTER_ACCEPT;
+        }
+      }
+    );
     let node;
-    while ((node = walker.nextNode())) translateTextNode(node);
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === NODE_TEXT) translateTextNode(node);
+    }
 
     translateElement(rootNode);
     if (rootNode.querySelectorAll) {
@@ -627,83 +805,230 @@ if (typeof document !== "undefined") {
     }
   }
 
-  // 初始遍历页面现有 DOM
-  translateDOM(document.body);
+  // 恢复所有仍保持译文状态的文本节点与属性为原文（无强引用残留）
+  function restoreDOM(rootNode) {
+    if (!rootNode || rootNode.nodeType !== NODE_ELEMENT) return;
 
-  // —— 性能优化：批处理 + 去重 ——
-  // 每次 mutation 立即翻译会导致同一批节点被反复处理；改为收集待处理集合，
-  // 用 requestAnimationFrame 每帧最多处理一次，且同一节点一帧内只处理一遍。
-  const pendingText = new Set();
-  const pendingEls = new Set();
-  const pendingRoots = new Set();
-  let scheduled = false;
+    const walker = doc.createTreeWalker(rootNode, SHOW_ELEMENT | SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === NODE_TEXT) {
+        const rec = originalTextMap.get(node);
+        if (rec) {
+          if (node.nodeValue === rec.lastTranslated) {
+            node.nodeValue = rec.original;
+          }
+          originalTextMap.delete(node);
+          processedText.delete(node);
+        }
+      } else if (node.nodeType === NODE_ELEMENT) {
+        restoreElementAttrs(node);
+      }
+    }
+    restoreElementAttrs(rootNode);
+  }
 
-  let rafId = 0;
-  let flushTimer = 0;
+  function restoreElementAttrs(el) {
+    const attrRecords = originalAttrMap.get(el);
+    if (!attrRecords) return;
+    for (const [attr, rec] of attrRecords.entries()) {
+      if (el.getAttribute && el.getAttribute(attr) === rec.lastTranslated) {
+        el.setAttribute(attr, rec.original);
+      }
+    }
+    originalAttrMap.delete(el);
+  }
+
+  function clearScheduled() {
+    scheduled = false;
+    caf(rafId);
+    clearTO(flushTimer);
+    rafId = 0;
+    flushTimer = 0;
+    pendingText.clear();
+    pendingEls.clear();
+    pendingRoots.clear();
+  }
 
   function flush() {
     scheduled = false;
-    cancelAnimationFrame(rafId);
-    clearTimeout(flushTimer);
-    pendingText.forEach(translateTextNode);
-    pendingEls.forEach(translateElement);
-    pendingRoots.forEach((root) => {
-      if (root.isConnected) translateDOM(root);
-    });
+    caf(rafId);
+    clearTO(flushTimer);
+    rafId = 0;
+    flushTimer = 0;
+
+    if (!active) {
+      pendingText.clear();
+      pendingEls.clear();
+      pendingRoots.clear();
+      return;
+    }
+
+    for (const node of pendingText) {
+      if (node.isConnected) translateTextNode(node);
+    }
+    for (const el of pendingEls) {
+      if (el.isConnected) translateElement(el);
+    }
+    for (const root of pendingRoots) {
+      if (root.isConnected && !hasAncestorInSet(root, pendingRoots)) {
+        translateDOM(root);
+      }
+    }
+
+    // 丢弃本次翻译自身写回 DOM 产生的变更记录，杜绝自激循环
+    if (observer && typeof observer.takeRecords === "function") {
+      observer.takeRecords();
+    }
+
     pendingText.clear();
     pendingEls.clear();
     pendingRoots.clear();
   }
 
   function schedule() {
-    if (scheduled) return;
+    if (!active || scheduled) return;
     scheduled = true;
     // 用 requestAnimationFrame 而非微任务调度：微任务会在每次 mutation 后同步、
-    // 无间隔地触发 flush，一旦与页面 tooltip/组件在悬停时的重渲染形成
-    // “翻译 → 触发 mutation → 再翻译”的反馈循环，微任务队列永不退出，
-    // 直接占死主线程（即“鼠标靠近用户设置就卡死”）。rAF 每帧最多执行一次，
-    // 帧间主线程仍能处理输入事件，即便短暂循环也会随鼠标移开而自然终止。
-    rafId = requestAnimationFrame(flush);
-    // 兜底：后台标签页/整页刷新阶段可能长时间无渲染帧，用 setTimeout 强制 flush，
-    // 避免因 rAF 依赖渲染帧导致翻译停滞（切页面后大量内容未翻译）。
-    clearTimeout(flushTimer);
-    flushTimer = setTimeout(flush, 250);
+    // 无间隔地触发 flush，一旦与页面 tooltip/组件在悬停时的重渲染形成反馈循环，
+    // 微任务队列永不退出，直接占死主线程。rAF 每帧最多执行一次，帧间主线程仍可响应输入。
+    rafId = raf(flush);
+    // 兜底：后台标签页/整页刷新阶段可能长时间无渲染帧，用 setTimeout 强制 flush。
+    clearTO(flushTimer);
+    flushTimer = setTO(flush, 250);
   }
 
-  // 监听动态内容（SPA 关键）：
-  //   childList      — 新增节点
-  //   characterData  — Angular 直接改写文本节点（改回英文后自动重译）
-  //   attributes     — 动态写入的 placeholder
-  const observer = new MutationObserver((mutations) => {
+  function handleMutations(mutations) {
+    if (!active) return;
     for (const mutation of mutations) {
       if (mutation.type === "characterData") {
         pendingText.add(mutation.target);
       } else if (mutation.type === "attributes") {
-        if (mutation.target && mutation.target.nodeType === Node.ELEMENT_NODE) {
+        if (mutation.target && mutation.target.nodeType === NODE_ELEMENT) {
           pendingEls.add(mutation.target);
         }
       } else if (mutation.type === "childList") {
         for (const node of mutation.addedNodes) {
-          if (node.nodeType === Node.TEXT_NODE) {
+          if (node.nodeType === NODE_TEXT) {
             pendingText.add(node);
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
+          } else if (node.nodeType === NODE_ELEMENT) {
             pendingRoots.add(node);
           }
         }
       }
     }
     schedule();
-  });
+  }
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: TRANSLATABLE_ATTRS
-  });
+  function start() {
+    if (active || !doc || !doc.body) return false;
+    active = true;
+    translateDOM(doc.body);
 
-  // 兜底：Angular 应用可能延迟挂载；整页刷新/路由切换后，主体内容可能在
-  // observer 首次调度之后才渲染。延迟多次全量重扫，确保不漏翻。
-  [800, 2000, 4000].forEach((ms) => setTimeout(() => translateDOM(document.body), ms));
+    if (MutationObs) {
+      observer = new MutationObs(handleMutations);
+      observer.observe(doc.body, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: TRANSLATABLE_ATTRS
+      });
+      if (typeof observer.takeRecords === "function") {
+        observer.takeRecords();
+      }
+    }
+
+    // 兜底：Angular 应用在整页首次加载时可能延迟挂载，延迟多次重扫确保不漏翻。
+    initTimers = [800, 2000, 4000].map((ms) =>
+      setTO(() => {
+        if (!active || !doc.body) return;
+        translateDOM(doc.body);
+        if (observer && typeof observer.takeRecords === "function") {
+          observer.takeRecords();
+        }
+      }, ms)
+    );
+    return true;
+  }
+
+  function stop() {
+    active = false;
+    clearScheduled();
+    for (const id of initTimers) clearTO(id);
+    initTimers = [];
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+  }
+
+  function enable() {
+    return start();
+  }
+
+  function disable() {
+    stop();
+    if (doc && doc.body) restoreDOM(doc.body);
+  }
+
+  return {
+    start,
+    stop,
+    enable,
+    disable,
+    isActive: () => active,
+    translateTextNode,
+    translateElement,
+    translateDOM,
+    restoreDOM,
+    flush
+  };
+}
+
+if (typeof document !== "undefined" && document.body) {
+  const engine = createDomEngine({ document, window });
+
+  const hasStorage =
+    typeof chrome !== "undefined" &&
+    chrome.storage &&
+    chrome.storage.local &&
+    typeof chrome.storage.local.get === "function";
+
+  if (hasStorage) {
+    chrome.storage.local.get({ enabled: true }, (res) => {
+      if (res && res.enabled !== false) {
+        engine.enable();
+      }
+    });
+
+    if (chrome.storage.onChanged && typeof chrome.storage.onChanged.addListener === "function") {
+      chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName !== "local" || !changes.enabled) return;
+        if (changes.enabled.newValue === false) {
+          engine.disable();
+        } else {
+          engine.enable();
+        }
+      });
+    }
+  } else {
+    engine.enable();
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    dictionary,
+    dictMap,
+    prefixRules,
+    regexRules,
+    tokenRules,
+    containsChinese,
+    normalizeKey,
+    translateExact,
+    applyTokens,
+    translateText,
+    createDomEngine
+  };
 }
