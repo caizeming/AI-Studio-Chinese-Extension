@@ -3,16 +3,17 @@
 这是一个轻量级的 Edge/Chrome 浏览器扩展，用于将 [Google AI Studio](https://aistudio.google.com/) 的英文界面实时翻译为中文。
 
 ## 功能特点
-* **全局界面汉化**：覆盖侧边栏、Playground（实验场）、Images/Video/Audio/Live/Decisions 模式、运行设置与安全设置、模型选择面板、Build 应用库与 Build IDE、用户设置、命令面板与快捷键、管理与仪表板（用量、智能体、API 日志）等主要界面。
+* **全局界面汉化**：覆盖侧边栏、Playground（实验场）、Images/Video/Audio/Live/Decisions 模式、运行设置、安全设置、结构化输出/函数声明弹窗、获取代码、对比模式、语音库筛选、全量 51 模型详情卡片、Build 应用库与 Build IDE、用户设置、命令面板与快捷键、管理与仪表板（用量、智能体、API 日志）等主要界面。
 * **一键开关与无损恢复**：点击浏览器工具栏的扩展图标即可随时暂停或恢复汉化，暂停时自动将已翻译的界面文本与占位符还原为英文，无需刷新页面。
 * **实时动态翻译**：支持单页应用（SPA）异步加载的内容；Angular 重新渲染把文本改回英文后会自动重新翻译。
-* **内容与图标保护**：自动跳过代码块（`<code>` / `<pre>`）、代码编辑器（Monaco / CodeMirror）、文件树（`<mat-tree>`）、图标字体（Material / Google Symbols）、输入框内容以及对话/Markdown 内容区域，避免误翻用户提示词、模型回复、文件/目录名与代码。
+* **严控内容与用户数据边界**：自动跳过代码块（`<code>` / `<pre>`）、代码编辑器（Monaco / CodeMirror / `<ms-text-editor>`）、文件树（`<mat-tree>`）、图标字体（Material / Google Symbols）、对话/Markdown 内容区、历史记录与我的应用标题单元格（`td.name-cell`）、API 密钥与项目列（`td.cdk-column-Key` / `td.cdk-column-Project`）、模型 ID（`span.model-subtitle` / `[data-test-id="model-name"]`）、日志内容链接及附件芯片（`ms-file-chip` / `ms-media-chip`），绝不误伤用户数据与代码。
 * **安全属性翻译**：仅翻译输入框占位符（`placeholder`，兼容 `<input>` / `<textarea>` 与 `contenteditable` 提示词框，跳过受保护容器内部）。为避免与页面 tooltip 系统冲突导致卡死，不翻译 `title` / `aria-label` / `data-tooltip` 属性。
 * **智能匹配引擎**：
-  * 精确词典匹配（约 540 条词条，直撇号 `'` 与弯撇号 `’` 自动归一化，换行与连续空白自动归一化）。
-  * 前缀规则：处理 `Release date: 9月 2, 2026` 这类动态拼接文本（中英混排日期同样生效）。
-  * 正则规则：处理相对时间（`4 months ago` → `4 个月前`）、分页（`1 – 10 of 137`）、创建日期（支持中/英/ISO 格式）、模型指向以及常见模型版本描述模板。
-  * token 兜底：翻译句子中的 `Input:` / `Output:` 等片段。
+  * 精确词典匹配（约 710 条词条，遵循 Google 官方中文术语如 `Token`、`系统指令`、`Google 搜索联网`、`信息中心`、`结算`、`了解详情`；直撇号 `'` 与弯撇号 `’` 及连续空白自动归一化）。
+  * 上下文消歧：模型卡片/徽章中的 `New` 自动译为“新”，其他场景译为“新建”。
+  * 前缀与复合行规则：处理 `Release date: 9月 2, 2026` 及 `Text, image and video • Input: $0.25 / Output: $1.50` 等多段拼接文本。
+  * 正则与变量规则：处理 Token 数量（`32,768 tokens`、`0 / 1,048,576 tokens`）、操作时间（`Updated 2 days ago`、`Edited 5 minutes ago`）、删除/重命名确认框（`Delete "xxx"?`）、分页（`Page 1 of 5`）、模型版本与订阅/弃用提示。
+  * token 兜底：翻译 `Input:` / `Output:`、`/req`、`through`、`per 1M tokens` 等片段。
 * **防重复/防死循环**：基于 `WeakMap` 记录已处理文本并在写回前判等，自动过滤恒等词条，在 `flush()` 末尾丢弃自身产生的 mutation 记录，并采用 `requestAnimationFrame` 批处理调度。
 
 ## 安装说明

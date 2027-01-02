@@ -36,7 +36,7 @@ const dictionary = {
   "New app": "新应用",
   "My apps": "我的应用",
   "Gallery": "应用库",
-  "Dashboard": "仪表板",
+  "Dashboard": "信息中心",
   "Documentation": "文档",
   "View all history": "查看所有历史记录",
   "View all history →": "查看所有历史记录 →",
@@ -45,14 +45,14 @@ const dictionary = {
   "Library": "我的库",
   "Get API key": "获取 API 密钥",
   "API keys": "API 密钥",
-  "Billing": "计费与配额",
+  "Billing": "结算",
   "Settings": "设置",
   "Help": "帮助",
   "Sign out": "退出登录",
-  "Collapse navigation menu": "折叠导航菜单",
+  "Collapse navigation menu": "收起导航菜单",
   "Upgrade to unlock more": "升级以解锁更多",
   "Access higher limits, Pro models, and more.": "获取更高配额、Pro 模型等。",
-  "View more actions": "更多操作",
+  "View more actions": "查看更多操作",
   "More options": "更多选项",
   "Manage": "管理",
 
@@ -68,8 +68,8 @@ const dictionary = {
   "Go to library": "前往我的库",
   "Google AI Studio uses cookies from Google to deliver and enhance the quality of its services and to analyze traffic.": "Google AI Studio 使用 Google 的 Cookie 来提供和改进服务并分析流量。",
   "OK, got it": "知道了",
-  "Learn more": "了解更多",
-  "Learn more.": "了解更多。",
+  "Learn more": "了解详情",
+  "Learn more.": "了解详情。",
   "Learn more about how Google uses cookies. Opens in a new tab.": "了解 Google 如何使用 Cookie（在新标签页中打开）。",
   "Skip to main content": "跳转到主要内容",
   "Loading": "加载中",
@@ -87,8 +87,8 @@ const dictionary = {
   "Antigravity Agent Preview": "Antigravity 智能体预览",
   "Drop files here": "将文件拖放到此处",
   "Enter a prompt": "输入提示词",
-  "This agent can execute code, take real actions, and use large number of tokens. You can stop the agent at any time.": "此智能体可以执行代码、执行真实操作并消耗大量词元。你可以随时停止它。",
-  "Set up token cap": "设置词元上限",
+  "This agent can execute code, take real actions, and use large number of tokens. You can stop the agent at any time.": "此智能体可以执行代码、执行真实操作并消耗大量 Token。你可以随时停止它。",
+  "Set up token cap": "设置 Token 上限",
   "Collapse agent disclaimer": "折叠智能体提示",
   "Show agent disclaimer": "显示智能体提示",
   "Insert images or files": "插入图片或文件",
@@ -108,7 +108,7 @@ const dictionary = {
   "Filesystem tools": "文件系统工具",
   "Filesystem tools are always enabled for this agent": "此智能体始终启用文件系统工具",
   "Remove Code execution": "移除代码执行",
-  "Remove Grounding with Google Search": "移除基于 Google 搜索",
+  "Remove Grounding with Google Search": "移除 Google 搜索联网",
   "Remove URL context": "移除 URL 上下文",
   "Remove Filesystem tools": "移除文件系统工具",
 
@@ -141,10 +141,10 @@ const dictionary = {
   "Developer docs": "开发者文档",
 
   // === API 价格说明 ===
-  "API pricing per 1M tokens.": "按每 100 万词元计费的 API 价格。",
-  "API pricing per 1M tokens. Usage in AI Studio UI is free of charge when no API key is selected": "按每 100 万词元计费的 API 价格。未选择 API 密钥时，在 AI Studio 界面中使用免费。",
-  "API pricing per 1M tokens. Audio tokens correspond to 25 tokens per second of audio. Equivalent to $0.0368 per minute. Usage in AI Studio UI is free of charge when no API key is selected": "按每 100 万词元计费的 API 价格。音频词元按每秒 25 个词元计算，约合每分钟 $0.0368。未选择 API 密钥时，在 AI Studio 界面中使用免费。",
-  "Image output is priced at $120 per 1,000,000 tokens. Output images up to 1024x1024px consume 1120 tokens and are equivalent to $0.134 per image.": "图像输出按每 100 万词元 $120 计费。不超过 1024x1024px 的输出图片消耗 1120 词元，约合每张 $0.134。",
+  "API pricing per 1M tokens.": "按每 100 万 Token 计费的 API 价格。",
+  "API pricing per 1M tokens. Usage in AI Studio UI is free of charge when no API key is selected": "按每 100 万 Token 计费的 API 价格。未选择 API 密钥时，在 AI Studio 界面中使用免费。",
+  "API pricing per 1M tokens. Audio tokens correspond to 25 tokens per second of audio. Equivalent to $0.0368 per minute. Usage in AI Studio UI is free of charge when no API key is selected": "按每 100 万 Token 计费的 API 价格。音频按每秒 25 个 Token 计算，约合每分钟 $0.0368。未选择 API 密钥时，在 AI Studio 界面中使用免费。",
+  "Image output is priced at $120 per 1,000,000 tokens. Output images up to 1024x1024px consume 1120 tokens and are equivalent to $0.134 per image.": "图像输出按每 100 万 Token $120 计费。不超过 1024x1024px 的输出图片消耗 1120 Token，约合每张 $0.134。",
   "Video output price is equivalent to $0.10 per second of video (720p)": "视频输出价格约合每秒 $0.10（720p）",
 
   // === 提示词与主界面文字 ===
@@ -221,7 +221,7 @@ const dictionary = {
 
   // === 右侧参数、模型与系统指令 ===
   "Model": "模型",
-  "Temperature": "温度 (随机性)",
+  "Temperature": "温度 (Temperature)",
   "Thinking level": "思考级别",
   "Low": "低",
   "Medium": "中",
@@ -233,8 +233,8 @@ const dictionary = {
   "Safety settings": "安全设置",
   "Edit": "编辑",
   "Advanced settings": "高级设置",
-  "Maximum output tokens": "最大输出词元数",
-  "Tokens": "词元 (Tokens)",
+  "Maximum output tokens": "最大输出 Token 数",
+  "Tokens": "Token",
   "Media resolution": "媒体分辨率",
   "Default": "默认",
   "Add stop sequence": "添加停止序列",
@@ -245,10 +245,10 @@ const dictionary = {
   "Structured outputs": "结构化输出",
   "Code execution": "代码执行",
   "Function calling": "函数调用",
-  "Grounding with Google Search": "基于 Google 搜索",
-  "Grounding with Google Maps": "基于 Google 地图",
+  "Grounding with Google Search": "Google 搜索联网",
+  "Grounding with Google Maps": "Google 地图联网",
   "URL context": "URL 上下文",
-  "Thinking summaries": "思考总结",
+  "Thinking summaries": "思考过程摘要",
   "Visualization": "可视化",
   "Collaborative planning": "协同规划",
 
@@ -274,7 +274,7 @@ const dictionary = {
   "Terms of service": "服务条款",
   "Privacy policy": "隐私政策",
   "Send feedback": "发送反馈",
-  "Billing Support": "计费支持",
+  "Billing Support": "结算支持",
   "User settings": "用户设置",
   "Other products": "其他产品",
   "Account status": "账号状态",
@@ -295,7 +295,7 @@ const dictionary = {
   "My files": "我的文件",
   "Shared": "已共享",
   "Name": "名称",
-  "Updated": "更新时间",
+  "Updated": "已更新",
   "Created by you": "你创建的",
   "Recent": "最近",
   "Recents": "最近",
@@ -313,7 +313,7 @@ const dictionary = {
   "Create new app": "创建新应用",
   "Suggest an app": "推荐一个应用",
   "Build your ideas with Gemini": "使用 Gemini 构建你的想法",
-  "your ideas with Gemini": "你的想法",
+  "your ideas with Gemini": "结合 Gemini 实现你的想法",
   "Describe an app and let Gemini do the rest": "描述一个应用，剩下的交给 Gemini",
   "I'm feeling lucky": "试试手气",
   "I'm feeling lucky.": "试试手气。",
@@ -460,7 +460,7 @@ const dictionary = {
   "Next apps": "下一组应用",
   "App pages": "应用分页",
   "Talk naturally in real time over voice, camera, or screen share. Interrupt anytime or try an interactive app.": "通过语音、摄像头或屏幕共享进行自然的实时对话。可随时打断，或体验交互式应用。",
-  "Hide frozen lake": "隐藏冰湖背景",
+  "Hide frozen lake": "隐藏动态背景",
   "Microphone": "麦克风",
   "Screen": "屏幕",
 
@@ -471,7 +471,7 @@ const dictionary = {
   "Set the thinking level": "设置思考级别",
   "Edit JSON schema": "编辑 JSON Schema",
   "Edit function declarations": "编辑函数声明",
-  "Higher resolutions may provide better understanding but use more tokens.": "更高的分辨率可提升理解效果，但会消耗更多词元。",
+  "Higher resolutions may provide better understanding but use more tokens.": "更高的分辨率可提升理解效果，但会消耗更多 Token。",
   "Edit safety settings": "编辑安全设置",
   "Run safety settings": "运行安全设置",
   "Hate": "仇恨言论",
@@ -494,12 +494,12 @@ const dictionary = {
   "Frame rate": "帧率",
   "Video task": "视频任务",
   "Unspecified": "未指定",
-  "Turn coverage": "轮次覆盖",
+  "Turn coverage": "对话轮次范围",
   "Voice": "语音",
-  "Automatic Function Response": "自动函数响应",
+  "Automatic Function Response": "自动返回函数结果",
 
   // === 模型选择面板补充 ===
-  "Periodic table of Gemini": "Gemini 模型元素周期表",
+  "Periodic table of Gemini": "Gemini 模型全景图",
   "Agents": "智能体",
   "developer guide": "开发者指南",
   "Audio in / Text out": "音频输入 / 文本输出",
@@ -587,7 +587,7 @@ const dictionary = {
   "Hide email": "隐藏邮箱",
   "Hide your email on the sidebar account button and in settings": "在侧边栏账号按钮和设置中隐藏邮箱",
   "Service terms": "服务条款",
-  "Unpaid services": "免费服务",
+  "Unpaid services": "免费层级服务",
   "Legal": "法律信息",
   "Command Palette": "命令面板",
   "Search the Gemini API documentation": "搜索 Gemini API 文档",
@@ -604,7 +604,7 @@ const dictionary = {
   "View a list of keyboard shortcuts": "查看键盘快捷键列表",
 
   // === 管理 / 仪表板 / 用量 / 智能体 / 日志 ===
-  "Set up billing": "设置计费",
+  "Set up billing": "设置结算信息",
   "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the Cloud Console": "用量数据最多可能需要 15 分钟更新。此处显示的是 API 用量，不包含 AI Studio 界面使用量（未选择 API 密钥时免费）。如需查看延迟/流量数据及按方法筛选，请访问 Cloud Console。",
   "Gemini 3 and newer": "Gemini 3 及更新版本",
   "No agents yet": "暂无智能体",
@@ -627,7 +627,187 @@ const dictionary = {
   "Search for an app": "搜索应用",
   "Make changes, add new features, ask for anything": "进行修改、添加新功能或提出任何问题",
   "Search for a shortcut": "搜索快捷键",
-  "Add a filter": "添加筛选条件"
+  "Add a filter": "添加筛选条件",
+
+  // === 全量 51 模型补充描述与计费片段 ===
+  "Pricing is based on the configured model.": "按所配置模型的标准计费。",
+  "Our agent for long-running context gathering & synthesis tasks, optimized for speed and efficiency.": "面向长时间上下文收集与综合任务的智能体，针对速度与效率进行了优化。",
+  "Our SOTA agent for long-running context gathering & synthesis tasks, optimized for maximum search exhaustiveness and report comprehensiveness.": "我们最先进的长时间上下文收集与综合任务智能体，专为极致搜索广度与全面报告而优化。",
+  "Frontier-level intelligence with fast end-to-end task completion across complex software engineering, analytical, and science workflows.": "具备前沿智能水平，可在复杂软件工程、分析与科研工作流中快速完成端到端任务。",
+  "Best-in-class intelligence with speed and efficiency for high-volume workloads, parallel subagents, and complex everyday tasks.": "兼具一流智能水平、速度与效率，适用于高并发负载、并行子智能体及复杂日常任务。",
+  "An efficient model with cutting-edge intelligence for fast, dependable execution across coding, agentic workflows, and multimodal knowledge work.": "兼具前沿智能与高效率的模型，可在编程、智能体工作流和多模态知识工作中快速可靠地执行任务。",
+  "Our most intelligent frontier model built for sustained long-horizon agentic tasks across coding, knowledge work, and science.": "我们最智能的前沿模型，专为编程、知识工作和科研领域的长周期持续性智能体任务而打造。",
+  "Frontier model for calibrated yes/no, choice, and rubric decisions across text, images, audio, video, and PDFs.": "前沿决策模型，支持跨文本、图像、音频、视频和 PDF 的校准式是/否判断、选择题及评分标准决策。",
+  "Fast, calibrated yes/no, choice, and rubric decisions across text, images, audio, video, and PDFs.": "快速执行跨文本、图像、音频、视频和 PDF 的校准式是/否判断、选择题及评分标准决策。",
+  "Flagship TTS model for Voice Design and dual-speaker screenplay control. Prompt custom vocal personas, direct line-by-line delivery, and add vocal bursts.": "旗舰级语音合成（TTS）模型，支持音色设计与双人剧本控制。可自定义声线人设、逐句指导演绎并添加情绪人声效果。",
+  "Our previous-generation Pro model for complex reasoning, multimodal understanding, and general coding tasks.": "上一代 Pro 模型，适用于复杂推理、多模态理解和通用编程任务。",
+  "Our previous generation Flash model, balancing speed and multimodal capabilities across general agentic and everyday tasks.": "上一代 Flash 模型，在通用智能体与日常任务中兼顾速度与多模态能力。",
+  "Next-generation image generation and precision editing model with native alpha transparency, layer decomposition, object segmentation, and enhanced spatial control.": "新一代图像生成与精细编辑模型，原生支持 Alpha 透明通道、图层拆分、对象分割及更强的空间控制能力。",
+  "High-quality image generation and editing model with enhanced factuality, visual fidelity, and multi-turn consistency at Flash scale.": "以 Flash 级效率提供高质量图像生成与编辑，增强了事实准确性、视觉保真度和多轮编辑一致性。",
+  "High-accuracy speech-to-text model for pre-recorded audio up to 8 hours, with word-level timestamps, speaker diarization, custom vocabulary, and smart transcription.": "高精度语音转文本模型，支持最长 8 小时的预录制音频，提供词级时间戳、说话人分离、自定义词表和智能转录。",
+  "Our state-of-the-art image generation and editing model.": "我们最先进的图像生成与编辑模型。",
+  "Our low-latency, real-time dialogue model optimized for fluid, uninterrupted conversations with optional thinking and seamless, background async function calling.": "低延迟实时对话模型，针对流畅不间断交流优化，支持可选思考过程及无缝后台异步函数调用。",
+  "Full-duplex audio-visual model for real-time voice, camera, and screen conversations with backchanneling, seamless barge-in, and live visual understanding.": "全双工音视频模型，支持语音、摄像头与屏幕实时对话，具备自然附和反馈、无缝插话打断与实时视觉理解能力。",
+  "Real-time speech-to-speech translation for 70+ languages. Starts translating while the speaker is still talking, keeps the speaker's voice or uses a preset voice, and auto-detects the spoken language for two-way conversations.": "支持 70 多种语言的实时语音同声传译。可在说话人开口时边听边译，保留原声或切换预设音色，并自动检测双向对话语种。",
+  "Our low-latency, real-time dialogue model optimized for fluid, uninterrupted conversations with seamless, background async function calling.": "低延迟实时对话模型，针对流畅不间断交流优化，支持无缝后台异步函数调用。",
+  "Our high-precision audio model engineered for complex tasks, capable of in-depth reasoning while speaking with natural verbal cues.": "专为复杂任务打造的高精度音频模型，能够在深度推理的同时以自然的口语提示进行播报。",
+  "Our low-latency, audio-to-audio model optimized for real-time dialogue with acoustic nuance detection, numeric precision, and multimodal awareness.": "低延迟端到端音频模型，针对实时对话优化，具备声学细微差别感知、数字精确理解及多模态感知能力。",
+  "Low-latency, real-time streaming speech-to-text model with interim transcripts, tunable end-of-speech detection, 8 kHz telephony support, custom vocabulary, and smart transcription.": "低延迟实时流式语音转文本模型，支持临时字幕、可调语音结束检测、8 kHz 电话音频、自定义词表与智能转录。",
+  "Embodied reasoning model optimized for real-time text streaming. Delivers advanced video understanding, spatial reasoning, multi-step tool orchestration, and multi-robot collaboration at faster speeds.": "针对实时文本流优化的具身推理模型，以更快速度提供先进的视频理解、空间推理、多步骤工具编排与多机器人协作能力。",
+  "Our first real-time interactive world model. Generate, explore, and direct dynamic 3D-consistent video and native audio environments on the fly using text prompts, a starting reference image, and live keyboard and mouse controls.": "我们首个实时交互式世界模型。可通过文本提示词、初始参考图以及实时键盘和鼠标操作，即时生成、探索并操控 3D 一致的动态视频与原生音频环境。",
+  "High-speed and cost-efficient, ideal for rapid dubbing, media localization, and high-throughput voice agents. Direct replacement for gemini-3.1-flash-tts-preview.": "高速且高性价比，适合快速配音、媒体本地化和高吞吐语音智能体。为 gemini-3.1-flash-tts-preview 的直接替代版本。",
+  "Gemini 3.1 Flash TTS: Powerful, low-latency speech generation. Enjoy natural outputs, steerable prompts, and new expressive audio tags for precise narration control.": "Gemini 3.1 Flash TTS：强大且低延迟的语音生成模型，输出自然、提示可控，支持全新表现力音频标签以精准控制旁白。",
+  "Our most advanced music generation and editing model for 48 kHz stereo songs up to 5 minutes, supporting instrumental audio references and iterative song and stem editing.": "我们最先进的音乐生成与编辑模型，支持生成最长 5 分钟的 48 kHz 立体声歌曲，支持纯音乐参考以及迭代式歌曲与分轨编辑。",
+  "Our advanced, full-song generative model with enhanced audio fidelity and vocal clarity, optimized for precise prompt adherence and rich, cohesive musical arrangements.": "先进的完整歌曲生成模型，提升了音质保真度与人声清晰度，针对精准提示词遵循及丰富连贯的编曲进行了优化。",
+  "Our advanced, full-song generative model with deep compositional understanding, optimized for precise structural control and complex transitions across diverse musical styles.": "先进的完整歌曲生成模型，具备深厚作曲理解能力，专为多种音乐风格下的精准结构控制与复杂转场而优化。",
+  "Our low-latency, music generation model optimized for high-fidelity audio clips and precise rhythmic control.": "低延迟音乐生成模型，针对高保真音频片段和精准节奏控制进行了优化。",
+  "Our 2.5 Pro text-to-speech audio model optimized for powerful, low-latency speech generation for more natural outputs and easier to steer prompts.": "2.5 Pro 文本转语音模型，提供强大且低延迟的语音生成能力，输出更自然、提示词更易控制。",
+  "Our 2.5 Flash text-to-speech audio model optimized for price-performant, low-latency, controllable speech generation.": "2.5 Flash 文本转语音模型，兼具高性价比、低延迟与可控的语音生成能力。",
+  "Generate and edit up to 15 seconds of video with native audio from text, images and video, with stronger character and subject consistency.": "基于文本、图片和视频生成或编辑最长 15 秒带原生音频的视频，并具备更强的人物与主体一致性。",
+  "A Mixture-of-Experts model that activates only 4B parameters per inference, delivering high-performance reasoning with a fraction of the memory cost — ideal for cost-efficient, high-throughput server deployments.": "混合专家（MoE）模型，每次推理仅激活 4B 参数，以极低显存开销实现高性能推理，适合高性价比、高吞吐的服务端部署。",
+  "Google DeepMind's flagship open-weight dense model, purpose-built for maximum quality in data center environments with a 256K context window and advanced long-context architecture.": "Google DeepMind 旗舰级开源权重稠密模型，专为数据中心极致质量打造，配备 256K 上下文窗口与先进的长上下文架构。",
+  "Output": "输出",
+  "Image/video": "图片/视频",
+  "Text, image input · Text output": "文本、图片输入 · 文本输出",
+  "Text, Image, Video": "文本、图片、视频",
+  "Image (*Output per image)": "图片（*按每张图片输出计费）",
+  "Song generation (*Output per song)": "歌曲生成（*按每首歌曲输出计费）",
+
+  // === 获取代码 / 对比模式 / 更多操作菜单 ===
+  "View All Libraries": "查看所有库",
+  "Open in Colab": "在 Colab 中打开",
+  "API Docs": "API 文档",
+  "Show run settings": "显示运行设置",
+  "Close chat": "关闭对话",
+  "Close?": "确定关闭？",
+  "Closing the chat will lose the data. Do you want to continue?": "关闭此对话将丢失当前数据，确定继续吗？",
+  "Copy as Markdown": "复制为 Markdown",
+
+  // === 结构化输出、函数声明与安全设置弹窗 ===
+  "Enter an OpenAPI schema object to constrain the model output. See the API documentation for examples.": "输入 OpenAPI Schema 对象以约束模型输出格式。示例请参阅 API 文档。",
+  "Code Editor": "代码编辑器",
+  "Visual Editor": "可视化编辑器",
+  "Add property": "添加属性",
+  "Function declarations": "函数声明",
+  "Enter a list of function declarations for the model to call upon. See the API documentation for examples.": "输入可供模型调用的函数声明列表。示例请参阅 API 文档。",
+  "Add function declaration": "添加函数声明",
+  "Close Run Safety Settings": "关闭运行安全设置",
+  "Adjust how likely you are to see responses that could be harmful. Content is blocked based on the probability that it is harmful. This only applies to text outputs.": "调整看到潜在有害回复的可能性。系统会根据内容有害的概率进行拦截（仅适用于文本输出）。",
+  "You are responsible for ensuring that safety settings for your intended use case comply with the Terms and Use Policy. Learn more.": "你有责任确保所选安全设置符合目标使用场景的服务条款与使用政策。了解详情。",
+
+  // === 多模态与模式下拉选项 / 模板 ===
+  "Extra High": "极高",
+  "Minimal": "极低",
+  "Video duration in seconds": "视频时长（秒）",
+  "Video Resolution": "视频分辨率",
+  "Video Frame Rate": "视频帧率",
+  "Video Task": "视频任务",
+  "Text to Video": "文生视频",
+  "Image to Video": "图生视频",
+  "Reference to Video": "参考生视频",
+  "Edit Video": "视频编辑",
+  "Extend Video": "视频延展",
+  "Upgrade": "升级",
+  "Ramen bar diorama, first to last frame": "拉面馆微缩景观（首尾帧过渡）",
+  "Four-character conservatory scene": "温室四人对话场景",
+  "Hive science explainer with live callouts": "蜂巢科普解说（含动态标注）",
+  "Call Live": "实时通话",
+  "Just start talking": "开口即可对话",
+  "Share my screen": "共享屏幕",
+  "A tab, window, or app": "浏览器标签页、窗口或应用",
+  "Stream webcam": "开启摄像头",
+  "Point it at anything": "对准任意物体即可识别",
+
+  // === 语音库（Voice library）筛选选项 ===
+  "Language": "语言",
+  "All languages": "全部语言",
+  "English (US)": "英语（美国）",
+  "French": "法语",
+  "German": "德语",
+  "Italian": "意大利语",
+  "Korean": "韩语",
+  "Spanish": "西班牙语",
+  "Japanese": "日语",
+  "Hindi": "印地语",
+  "Portuguese": "葡萄牙语",
+  "Chinese": "中文",
+  "Gender": "音色性别",
+  "All genders": "全部性别",
+  "Masculine": "男声",
+  "Feminine": "女声",
+  "Neutral": "中性",
+  "Pitch": "音调",
+  "All pitches": "全部音调",
+  "Style": "风格",
+  "All styles": "全部风格",
+  "Approachable": "亲切",
+  "Articulate": "吐字清晰",
+  "Authoritative": "权威",
+  "Calm": "沉稳",
+  "Casual": "随性",
+  "Clear": "清晰",
+  "Confident": "自信",
+  "Crisp": "利落",
+  "Direct": "直率",
+  "Empathetic": "共情",
+  "Energetic": "充满活力",
+  "Even": "平稳",
+  "Firm": "坚定",
+  "Friendly": "友好",
+  "Gravelly": "沙哑磁性",
+  "Informative": "信息丰富",
+  "Intimate": "亲密",
+  "Resonant": "浑厚共鸣",
+  "Smooth": "顺滑",
+  "Soft": "柔和",
+  "Soothing": "舒缓",
+  "Upbeat": "轻快",
+  "Warm": "温暖",
+  "Witty": "机智风趣",
+  "Use case": "适用场景",
+  "All use cases": "全部场景",
+  "Tutor": "导师辅导",
+  "Commercial Voiceover": "商业配音",
+  "Instructional": "教学讲解",
+  "Podcast": "播客",
+  "Storyteller": "故事讲述",
+  "Digital Assistant": "数字助手",
+  "Call Center": "呼叫中心",
+  "Concierge": "礼宾接待",
+  "Tech Support": "技术支持",
+  "Professional": "专业商务",
+
+  // === Decisions 模式 ===
+  "Our fastest, most capable model for the Decisions API. Full native multimodality, zero output tokens.": "我们速度最快、能力最强的 Decisions API 专用模型。支持原生全模态输入，零输出 Token 消耗。",
+  "Parking Bench Table Top Puzzle": "长椅桌面推理谜题",
+  "Find the Zoo Keeper": "找出动物园管理员",
+
+  // === Showcase 应用库、我的应用、速率限制与日志筛选 ===
+  "Built with AI Studio": "基于 AI Studio 构建",
+  "Apps, websites, games, and demos built with AI Studio Build and Gemini. Try one live, see how it works, and remix it as your own.": "使用 AI Studio Build 与 Gemini 构建的应用、网站、游戏和演示。可在线体验、查看实现原理，或二次创作为你的作品。",
+  "3D worlds": "3D 世界",
+  "Games & puzzles": "游戏与解谜",
+  "Photo editors": "图片编辑",
+  "Product & brand design": "产品与品牌设计",
+  "Video & motion": "视频与动效",
+  "Music studios": "音乐创作",
+  "Voice & speech": "语音与对话",
+  "Maps & travel": "地图与出行",
+  "AI assistants": "AI 助手",
+  "Learning & study": "学习与教育",
+  "Build a habit tracker with streaks and daily reminders": "构建一个带打卡连胜和每日提醒的习惯追踪应用",
+  "Items per page": "每页项数",
+  "View in charts": "在图表中查看",
+  "Usage data may take up to 15 minutes to update.": "用量数据最多可能需要 15 分钟更新。",
+  "None (unassigned)": "无（未分配）",
+  "Individually contributed logs": "单条提交的日志",
+  "Date range": "日期范围",
+  "Status": "状态",
+  "Google Tools": "Google 工具",
+  "Custom Tools": "自定义工具",
+  "Rating": "评分",
+  "System Instruction": "系统指令",
+  "Choose visible columns": "选择显示列"
 };
 
 // ==================== 2. 前缀规则 ====================
@@ -640,8 +820,35 @@ const prefixRules = [
   ["Session: ", "会话："]
 ];
 
+// 相对时间与日期片段格式化 helper
+function formatTimeExpr(expr) {
+  const s = expr.trim();
+  const lower = s.toLowerCase();
+  if (lower === "just now") return "刚刚";
+  if (lower === "yesterday") return "昨天";
+  if (lower === "a minute ago") return "1 分钟前";
+  if (lower === "an hour ago") return "1 小时前";
+  const rel = [
+    [/^(\d+)\s+seconds?\s+ago$/i, (m) => `${m[1]} 秒前`],
+    [/^(\d+)\s+minutes?\s+ago$/i, (m) => `${m[1]} 分钟前`],
+    [/^(\d+)\s+hours?\s+ago$/i, (m) => `${m[1]} 小时前`],
+    [/^(\d+)\s+days?\s+ago$/i, (m) => `${m[1]} 天前`],
+    [/^(\d+)\s+weeks?\s+ago$/i, (m) => `${m[1]} 周前`],
+    [/^(\d+)\s+months?\s+ago$/i, (m) => `${m[1]} 个月前`],
+    [/^(\d+)\s+years?\s+ago$/i, (m) => `${m[1]} 年前`]
+  ];
+  for (const [re, fn] of rel) {
+    const m = s.match(re);
+    if (m) return fn(m);
+  }
+  if (/^(\d{4}年.+|[A-Z][a-z]{2,8}\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})$/.test(s)) {
+    return s;
+  }
+  return null;
+}
+
 // ==================== 3. 正则规则 ====================
-// 处理相对时间、分页、动态日期、模型版本与状态提示文案（锚定匹配，避免误伤对话内容）
+// 处理相对时间、分页、动态日期、模型版本、带变量弹窗与状态提示文案（锚定匹配，避免误伤对话内容）
 const regexRules = [
   [/^(\d+)\s+seconds?\s+ago$/, (m) => `${m[1]} 秒前`],
   [/^(\d+)\s+minutes?\s+ago$/, (m) => `${m[1]} 分钟前`],
@@ -650,19 +857,42 @@ const regexRules = [
   [/^(\d+)\s+weeks?\s+ago$/, (m) => `${m[1]} 周前`],
   [/^(\d+)\s+months?\s+ago$/, (m) => `${m[1]} 个月前`],
   [/^(\d+)\s+years?\s+ago$/, (m) => `${m[1]} 年前`],
+  [/^(Updated|Edited|Modified|Created|Saved|Last used)\s+(.{2,40})$/, (m) => {
+    const verbMap = {
+      Updated: "更新于",
+      Edited: "编辑于",
+      Modified: "修改于",
+      Created: "创建于",
+      Saved: "保存于",
+      "Last used": "上次使用于"
+    };
+    const formatted = formatTimeExpr(m[2]);
+    return formatted ? `${verbMap[m[1]]} ${formatted}` : null;
+  }],
   [/^([\d,]+)\s*[–-]\s*([\d,]+)\s+of\s+([\d,]+)$/, (m) => `第 ${m[1]}–${m[2]} 项，共 ${m[3]} 项`],
-  [/^Created\s+(\d{4}年.+|[A-Z][a-z]{2,8}\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})$/, (m) => `创建于 ${m[1]}`],
+  [/^Page\s+(\d+)\s+of\s+(\d+)$/i, (m) => `第 ${m[1]} / ${m[2]} 页`],
+  [/^Page\s+(\d+)$/, (m) => `第 ${m[1]} 页`],
+  [/^([\d,]+(?:\.\d+)?[KMB]?)\s+tokens?$/i, (m) => `${m[1]} Token`],
+  [/^([\d,]+(?:\.\d+)?[KMB]?)\s*\/\s*([\d,]+(?:\.\d+)?[KMB]?)\s+tokens?$/i, (m) => `${m[1]} / ${m[2]} Token`],
+  [/^([<>]=?\s*[\d,.]+[KMB]?)\s+tokens?$/i, (m) => `${m[1]} Token`],
+  [/^([\d,]+)\s+logs?\s+selected$/, (m) => `已选择 ${m[1]} 条日志`],
+  [/^([\d,]+)\s+items?\s+selected$/i, (m) => `已选择 ${m[1]} 项`],
+  [/^Delete\s+["“](.+?)["”]\?$/, (m) => `确定要删除“${m[1]}”吗？`],
+  [/^Remove\s+["“](.+?)["”]\?$/, (m) => `确定要移除“${m[1]}”吗？`],
+  [/^Rename\s+["“](.+?)["”]\??$/, (m) => `重命名“${m[1]}”`],
+  [/^Copy of\s+(.{1,80})$/, (m) => `${m[1]} 的副本`],
   [/^Points to\s+((?=[a-z0-9._-]*[-0-9])[a-z0-9][a-z0-9._-]+)$/, (m) => `指向 ${m[1]}`],
   [/^Go to step\s+(\d+)$/, (m) => `前往步骤 ${m[1]}`],
-  [/^Page\s+(\d+)$/, (m) => `第 ${m[1]} 页`],
-  [/^([\d,]+)\s+logs?\s+selected$/, (m) => `已选择 ${m[1]} 条日志`],
   [/^Build with\s+(Gemini[\w.\-\s]{0,30})$/, (m) => `使用 ${m[1]} 构建`],
   [/^Try\s+(Gemini[\w.\-\s]{0,30})\s+today$/, (m) => `立即体验 ${m[1]}`],
   [/^Talk with\s+(Gemini[\w.\-\s]{0,30})$/, (m) => `与 ${m[1]} 对话`],
+  [/^Unlock\s+((?:Gemini|Nano Banana|Lyria|Genie|Veo)[\w.\-\s]{0,35})$/, (m) => `解锁 ${m[1]}`],
+  [/^((?:Gemini|Nano Banana|Lyria|Genie|Veo)[\w.\-\s]{0,35})\s+is only available with a Google AI plan, or pay per request with an API key\.\s*Upgrade for expanded model access, higher limits, advanced features, and more\.$/, (m) => `${m[1]} 仅限 Google AI 订阅计划使用，或关联 API 密钥按请求付费使用。升级即可解锁更多模型、更高配额及高级功能。`],
+  [/^Session:\s*\$([\d.]+)\/min audio,\s*\$([\d.]+)\/min audio \+ video\.\s*Thinking:\s*\$([\d.]+) input\s*\/\s*\$([\d.]+) output per 1M tokens\.$/, (m) => `会话：音频 $${m[1]}/分钟，音视频 $${m[2]}/分钟。思考：每 100 万 Token 输入 $${m[3]} / 输出 $${m[4]}。`],
   [/^Route, score, and verify with\s+(.{2,40})$/, (m) => `使用 ${m[1]} 进行路由、评分与验证`],
   [/^See more actions for\s+(.{1,60})$/, (m) => `查看 ${m[1]} 的更多操作`],
   [/^through\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})$/, (m) => `截至 ${m[1]}`],
-  [/^Up to\s+([\d,]+)\.\s*Responses beyond\s+([\d,]+)\s+tokens continue automatically in multiple parts, so they take longer\.$/, (m) => `最高支持 ${m[1]}。超过 ${m[2]} 词元的回复会自动分多段继续输出，因此耗时更长。`],
+  [/^Up to\s+([\d,]+)\.\s*Responses beyond\s+([\d,]+)\s+tokens continue automatically in multiple parts, so they take longer\.$/, (m) => `最高支持 ${m[1]}。超过 ${m[2]} Token 的回复会自动分多段继续输出，因此耗时更长。`],
   [/^This model is deprecated and will be shut down on\s+([^;]+);\s*please switch to\s+(.+)$/, (m) => `此模型已弃用，将于 ${m[1]} 停用；请切换至 ${m[2]}`],
   [/^This model uses\s+(.+?)\s+pricing\.\s*Developers may see both items on their bill\.$/, (m) => `此模型采用 ${m[1]} 的计费标准。开发者可能会在账单中同时看到这两项费用。`],
   [/^(Gemini\s+[\w.\-\s]{1,30})\s+is\s+here$/, (m) => `${m[1]} 闪亮登场`],
@@ -676,10 +906,12 @@ const regexRules = [
 // ==================== 4. token 兜底替换 ====================
 // 整句匹配失败后，替换句中个别英文 token（无变化则返回 null）
 const tokenRules = [
-  [/^([<>]=?\s*[\d,.]+[KMB]?)\s+tokens\b/, "$1 词元"],
+  [/^([<>]=?\s*[\d,.]+[KMB]?)\s+tokens\b/i, "$1 Token"],
   [/\bInput:\s*\$/g, "输入：$"],
   [/\bOutput:\s*\$/g, "输出：$"],
-  [/\bper 1M tokens\b/g, "每 100 万词元"],
+  [/\bper 1M tokens\b/g, "每 100 万 Token"],
+  [/\$(\d+(?:\.\d+)?)\/req\b/g, "$$$1/次请求"],
+  [/\s+through\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})\b/g, "（截至 $1）"],
   [/\(\*Output per image\)/g, "（*按每张图片输出计费）"],
   [/\(\*Output per song\)/g, "（*按每首歌曲输出计费）"]
 ];
@@ -720,40 +952,73 @@ function applyTokens(text) {
   return out === text ? null : out;
 }
 
+function translateCoreRules(segment) {
+  const exact = dictMap.get(segment);
+  if (exact !== undefined && exact !== segment) {
+    return exact;
+  }
+
+  // 前缀规则（短文本限定）
+  if (segment.length <= 80) {
+    for (const [prefix, translation] of prefixRules) {
+      if (segment.startsWith(prefix)) {
+        const rest = segment.slice(prefix.length);
+        const result = translation + (applyTokens(rest) || rest);
+        return result !== segment ? result : null;
+      }
+    }
+  }
+  // 锚定正则规则（支持稍长的模型弃用/分段输出/订阅引导提示）
+  if (segment.length <= 220) {
+    for (const [re, fn] of regexRules) {
+      const m = segment.match(re);
+      if (m) {
+        const result = fn(m);
+        if (result !== null && result !== segment) return result;
+      }
+    }
+  }
+
+  return null;
+}
+
+function translateSingleSegment(segment) {
+  const core = translateCoreRules(segment);
+  return core !== null ? core : applyTokens(segment);
+}
+
 // 综合翻译入口：返回译文，无法翻译或结果无变化时返回 null
 function translateText(text) {
   if (typeof text !== "string" || !text) return null;
   const normalized = normalizeKey(text);
 
-  const exact = dictMap.get(normalized);
-  if (exact !== undefined && exact !== text && exact !== normalized) {
-    return exact;
+  const core = translateCoreRules(normalized);
+  if (core !== null && core !== text && core !== normalized) {
+    return core;
   }
 
-  // 前缀规则（短文本限定）
-  if (normalized.length <= 80) {
-    for (const [prefix, translation] of prefixRules) {
-      if (normalized.startsWith(prefix)) {
-        const rest = normalized.slice(prefix.length);
-        const result = translation + (applyTokens(rest) || rest);
-        return result !== text && result !== normalized ? result : null;
+  // 复合价格/元数据行（如 "Text, image and video • Input: $0.25 / Output: $1.50"）
+  // 必须在整句 token 兜底之前按 " • " 逐段组合翻译，避免仅替换 Input:/Output: 而漏翻前半段
+  if (normalized.length <= 160 && normalized.includes(" • ")) {
+    const parts = normalized.split(" • ");
+    let changed = false;
+    const translatedParts = parts.map((part) => {
+      const res = translateSingleSegment(part);
+      if (res !== null && res !== part) {
+        changed = true;
+        return res;
       }
-    }
-  }
-  // 锚定正则规则（支持稍长的模型弃用/分段输出提示）
-  if (normalized.length <= 180) {
-    for (const [re, fn] of regexRules) {
-      const m = normalized.match(re);
-      if (m) {
-        const result = fn(m);
-        return result !== text && result !== normalized ? result : null;
-      }
+      return part;
+    });
+    if (changed) {
+      const joined = translatedParts.join(" • ");
+      return joined !== text && joined !== normalized ? joined : null;
     }
   }
 
   // token 兜底
-  const tok = applyTokens(text);
-  return tok !== null && tok !== text ? tok : null;
+  const tok = applyTokens(normalized);
+  return tok !== null && tok !== text && tok !== normalized ? tok : null;
 }
 
 // ==================== DOM 引擎（浏览器专用，可通过依赖注入在 Node.js 中测试） ====================
@@ -774,12 +1039,58 @@ const SKIP_CONTAINER_TAGS = new Set([
 ]);
 // 仅跳过文本内容（不跳过自身 placeholder 属性）的标签
 const SKIP_TEXT_TAGS = new Set(["INPUT", "TEXTAREA"]);
-// 代码编辑器与 AI Studio 对话/Markdown 内容容器
-const SKIP_CONTAINER_SELECTOR =
-  ".monaco-editor, .cm-editor, .CodeMirror, ms-cmark-node, ms-code-block, ms-text-chunk, ms-thought-chunk";
-const SKIP_CONTAINER_CLASSES = ["monaco-editor", "cm-editor", "CodeMirror"];
+// 代码编辑器、对话/Markdown 内容、用户数据单元格、模型 ID 与附件文件名等严禁翻译容器
+const SKIP_CONTAINER_SELECTOR = [
+  ".monaco-editor",
+  ".cm-editor",
+  ".CodeMirror",
+  "ms-text-editor",
+  "ms-cmark-node",
+  "ms-code-block",
+  "ms-text-chunk",
+  "ms-thought-chunk",
+  "td.name-cell",
+  "td.mat-column-name",
+  "td.cdk-column-Key",
+  "td.mat-column-Key",
+  "td.cdk-column-Project",
+  "td.mat-column-Project",
+  "a[href^=\"/logs/\"]",
+  "ms-media-chip",
+  "ms-file-chip",
+  ".file-name",
+  ".filename",
+  ".attachment-name",
+  ".property-name",
+  ".function-name",
+  "span.model-subtitle",
+  "[data-test-id=\"model-name\"]"
+].join(", ");
+const SKIP_CONTAINER_CLASSES = [
+  "monaco-editor",
+  "cm-editor",
+  "CodeMirror",
+  "name-cell",
+  "mat-column-name",
+  "cdk-column-Key",
+  "mat-column-Key",
+  "cdk-column-Project",
+  "mat-column-Project",
+  "model-subtitle",
+  "file-name",
+  "filename",
+  "attachment-name",
+  "property-name",
+  "function-name"
+];
 const SKIP_CONTAINER_TAG_NAMES = new Set([
-  "MS-CMARK-NODE", "MS-CODE-BLOCK", "MS-TEXT-CHUNK", "MS-THOUGHT-CHUNK"
+  "MS-TEXT-EDITOR",
+  "MS-CMARK-NODE",
+  "MS-CODE-BLOCK",
+  "MS-TEXT-CHUNK",
+  "MS-THOUGHT-CHUNK",
+  "MS-MEDIA-CHIP",
+  "MS-FILE-CHIP"
 ]);
 // Material / Google 图标字体：文本内容是图标连字名（如 "menu_open"/"search"/"code"）
 const ICON_CLASS_RE = /material-symbols|material-icons|google-symbols/i;
@@ -849,12 +1160,28 @@ function createDomEngine(env = {}) {
     }
     const tag = (el.tagName || "").toUpperCase();
     if (SKIP_CONTAINER_TAG_NAMES.has(tag)) return true;
+    if (el.getAttribute) {
+      if (el.getAttribute("data-test-id") === "model-name") return true;
+      if (tag === "A" && (el.getAttribute("href") || "").startsWith("/logs/")) return true;
+    }
     const cls = el.getAttribute ? el.getAttribute("class") : "";
     if (typeof cls === "string" && cls) {
       const tokens = cls.split(/\s+/);
       for (const t of SKIP_CONTAINER_CLASSES) {
         if (tokens.includes(t)) return true;
       }
+    }
+    return false;
+  }
+
+  function isBadgeContext(node) {
+    let cur = node;
+    while (cur && cur.nodeType === NODE_ELEMENT) {
+      const tag = (cur.tagName || "").toUpperCase();
+      if (tag === "MS-BADGE" || tag === "MS-MODEL-CAROUSEL-ROW") return true;
+      const cls = cur.getAttribute ? cur.getAttribute("class") : "";
+      if (typeof cls === "string" && cls.split(/\s+/).includes("badge")) return true;
+      cur = getParentElement(cur);
     }
     return false;
   }
@@ -938,7 +1265,8 @@ function createDomEngine(env = {}) {
       return;
     }
 
-    const translated = translateText(body);
+    const translated =
+      body === "New" && isBadgeContext(parent) ? "新" : translateText(body);
     if (translated !== null) {
       const next = leading + icon + translated + trailing;
       if (next !== original) {

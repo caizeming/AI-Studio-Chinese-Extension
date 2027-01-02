@@ -225,7 +225,91 @@ const samples = [
   "> 200K tokens • Input: $4.00 / Output: $24.00",
   "Up to 1,048,576. Responses beyond 65,536 tokens continue automatically in multiple parts, so they take longer.",
   "This model is deprecated and will be shut down on May 1, 2027; please switch to Gemini 3.8 Flash",
-  "This model uses Gemini 3.1 Pro and Gemini 3 Flash pricing. Developers may see both items on their bill."
+  "This model uses Gemini 3.1 Pro and Gemini 3 Flash pricing. Developers may see both items on their bill.",
+  // 第二轮深度排查新增：全量 51 模型描述、弹窗、多模态选项、语音库与动态变量
+  "Pricing is based on the configured model.",
+  "Our agent for long-running context gathering & synthesis tasks, optimized for speed and efficiency.",
+  "Our SOTA agent for long-running context gathering & synthesis tasks, optimized for maximum search exhaustiveness and report comprehensiveness.",
+  "Frontier-level intelligence with fast end-to-end task completion across complex software engineering, analytical, and science workflows.",
+  "Best-in-class intelligence with speed and efficiency for high-volume workloads, parallel subagents, and complex everyday tasks.",
+  "An efficient model with cutting-edge intelligence for fast, dependable execution across coding, agentic workflows, and multimodal knowledge work.",
+  "Our most intelligent frontier model built for sustained long-horizon agentic tasks across coding, knowledge work, and science.",
+  "Frontier model for calibrated yes/no, choice, and rubric decisions across text, images, audio, video, and PDFs.",
+  "Fast, calibrated yes/no, choice, and rubric decisions across text, images, audio, video, and PDFs.",
+  "Flagship TTS model for Voice Design and dual-speaker screenplay control. Prompt custom vocal personas, direct line-by-line delivery, and add vocal bursts.",
+  "Our previous-generation Pro model for complex reasoning, multimodal understanding, and general coding tasks.",
+  "Our previous generation Flash model, balancing speed and multimodal capabilities across general agentic and everyday tasks.",
+  "Next-generation image generation and precision editing model with native alpha transparency, layer decomposition, object segmentation, and enhanced spatial control.",
+  "High-quality image generation and editing model with enhanced factuality, visual fidelity, and multi-turn consistency at Flash scale.",
+  "High-accuracy speech-to-text model for pre-recorded audio up to 8 hours, with word-level timestamps, speaker diarization, custom vocabulary, and smart transcription.",
+  "Our state-of-the-art image generation and editing model.",
+  "Our low-latency, real-time dialogue model optimized for fluid, uninterrupted conversations with optional thinking and seamless, background async function calling.",
+  "Full-duplex audio-visual model for real-time voice, camera, and screen conversations with backchanneling, seamless barge-in, and live visual understanding.",
+  "Real-time speech-to-speech translation for 70+ languages. Starts translating while the speaker is still talking, keeps the speaker's voice or uses a preset voice, and auto-detects the spoken language for two-way conversations.",
+  "Our low-latency, real-time dialogue model optimized for fluid, uninterrupted conversations with seamless, background async function calling.",
+  "Our high-precision audio model engineered for complex tasks, capable of in-depth reasoning while speaking with natural verbal cues.",
+  "Our low-latency, audio-to-audio model optimized for real-time dialogue with acoustic nuance detection, numeric precision, and multimodal awareness.",
+  "Low-latency, real-time streaming speech-to-text model with interim transcripts, tunable end-of-speech detection, 8 kHz telephony support, custom vocabulary, and smart transcription.",
+  "Embodied reasoning model optimized for real-time text streaming. Delivers advanced video understanding, spatial reasoning, multi-step tool orchestration, and multi-robot collaboration at faster speeds.",
+  "Our first real-time interactive world model. Generate, explore, and direct dynamic 3D-consistent video and native audio environments on the fly using text prompts, a starting reference image, and live keyboard and mouse controls.",
+  "High-speed and cost-efficient, ideal for rapid dubbing, media localization, and high-throughput voice agents. Direct replacement for gemini-3.1-flash-tts-preview.",
+  "Gemini 3.1 Flash TTS: Powerful, low-latency speech generation. Enjoy natural outputs, steerable prompts, and new expressive audio tags for precise narration control.",
+  "Our most advanced music generation and editing model for 48 kHz stereo songs up to 5 minutes, supporting instrumental audio references and iterative song and stem editing.",
+  "Our advanced, full-song generative model with enhanced audio fidelity and vocal clarity, optimized for precise prompt adherence and rich, cohesive musical arrangements.",
+  "Our advanced, full-song generative model with deep compositional understanding, optimized for precise structural control and complex transitions across diverse musical styles.",
+  "Our low-latency, music generation model optimized for high-fidelity audio clips and precise rhythmic control.",
+  "Our 2.5 Pro text-to-speech audio model optimized for powerful, low-latency speech generation for more natural outputs and easier to steer prompts.",
+  "Our 2.5 Flash text-to-speech audio model optimized for price-performant, low-latency, controllable speech generation.",
+  "Generate and edit up to 15 seconds of video with native audio from text, images and video, with stronger character and subject consistency.",
+  "A Mixture-of-Experts model that activates only 4B parameters per inference, delivering high-performance reasoning with a fraction of the memory cost — ideal for cost-efficient, high-throughput server deployments.",
+  "Google DeepMind's flagship open-weight dense model, purpose-built for maximum quality in data center environments with a 256K context window and advanced long-context architecture.",
+  "View All Libraries", "Open in Colab", "API Docs",
+  "Show run settings", "Close chat", "Close?", "Closing the chat will lose the data. Do you want to continue?",
+  "Copy as Markdown",
+  "Enter an OpenAPI schema object to constrain the model output. See the API documentation for examples.",
+  "Code Editor", "Visual Editor", "Add property",
+  "Function declarations",
+  "Enter a list of function declarations for the model to call upon. See the API documentation for examples.",
+  "Add function declaration",
+  "Close Run Safety Settings",
+  "Adjust how likely you are to see responses that could be harmful. Content is blocked based on the probability that it is harmful. This only applies to text outputs.",
+  "You are responsible for ensuring that safety settings for your intended use case comply with the Terms and Use Policy. Learn more.",
+  "Extra High", "Minimal",
+  "Video duration in seconds", "Video Resolution", "Video Frame Rate", "Video Task",
+  "Text to Video", "Image to Video", "Reference to Video", "Edit Video", "Extend Video",
+  "Unlock Gemini Omni 1.2 Flash",
+  "Gemini Omni 1.2 Flash is only available with a Google AI plan, or pay per request with an API key. Upgrade for expanded model access, higher limits, advanced features, and more.",
+  "Upgrade",
+  "Ramen bar diorama, first to last frame", "Four-character conservatory scene", "Hive science explainer with live callouts",
+  "Call Live", "Just start talking", "Share my screen", "A tab, window, or app", "Stream webcam", "Point it at anything",
+  "Language", "All languages", "English (US)", "French", "German", "Italian", "Korean", "Spanish", "Japanese", "Hindi", "Portuguese", "Chinese",
+  "Gender", "All genders", "Masculine", "Feminine", "Neutral",
+  "Pitch", "All pitches",
+  "Style", "All styles", "Approachable", "Articulate", "Authoritative", "Calm", "Casual", "Clear", "Confident", "Crisp", "Direct", "Empathetic", "Energetic", "Even", "Firm", "Friendly", "Gravelly", "Informative", "Intimate", "Resonant", "Smooth", "Soft", "Soothing", "Upbeat", "Warm", "Witty",
+  "Use case", "All use cases", "Tutor", "Commercial Voiceover", "Instructional", "Podcast", "Storyteller", "Digital Assistant", "Call Center", "Concierge", "Tech Support", "Professional",
+  "Our fastest, most capable model for the Decisions API. Full native multimodality, zero output tokens.",
+  "Parking Bench Table Top Puzzle", "Find the Zoo Keeper",
+  "Built with AI Studio",
+  "Apps, websites, games, and demos built with AI Studio Build and Gemini. Try one live, see how it works, and remix it as your own.",
+  "3D worlds", "Games & puzzles", "Photo editors", "Product & brand design", "Video & motion", "Music studios", "Voice & speech", "Maps & travel", "AI assistants", "Learning & study",
+  "Build a habit tracker with streaks and daily reminders",
+  "Items per page", "View in charts", "Usage data may take up to 15 minutes to update.",
+  "None (unassigned)", "Individually contributed logs",
+  "Date range", "Status", "Google Tools", "Custom Tools", "Rating", "System Instruction",
+  "Choose visible columns",
+  // 动态变量与复合价格行
+  "32,768 tokens", "1,048,576 tokens", "0 / 1,048,576 tokens",
+  "Updated 2 days ago", "Edited 5 minutes ago", "Modified 3 hours ago", "Saved just now", "Last used yesterday",
+  "Delete \"My Prompt\"?", "Remove \"Sample\"?", "Page 1 of 5", "3 items selected", "Copy of My App",
+  "Input: $0.75 / Output: $3.75 through December 31, 2026",
+  "Text, image and video • Input: $0.25 / Output: $1.50",
+  "Image (*Output per image) • Input: $0.25 / Output: $0.0336",
+  "Image/video • Input: $1.00",
+  "Text, image input · Text output • Input: $1.50 / Output: $9.00",
+  "Video with native audio output • Output: $17.50",
+  "Song generation (*Output per song) • Output: $0.10/req",
+  "Text, Image, Video • Input: $1.50 / Output: $9.00",
+  "Session: $0.09/min audio, $0.105/min audio + video. Thinking: $1.50 input / $7.50 output per 1M tokens."
 ];
 
 let hit = 0;
@@ -236,7 +320,7 @@ for (const s of samples) {
     miss.push(s);
   } else if (r === s) {
     miss.push(`[无变化] ${s}`);
-  } else if (!containsChinese(r)) {
+  } else if (!containsChinese(r) && !/\bToken\b/.test(r)) {
     miss.push(`[译文无中文] ${s} -> ${r}`);
   } else {
     hit++;
@@ -262,7 +346,22 @@ const noTranslate = [
   "Top K",
   "Top P",
   "Points to consider:",
-  "Points to remember"
+  "Points to remember",
+  "SI",
+  "RPM",
+  "TPM",
+  "RPD",
+  "24fps",
+  "1080p",
+  "gemini-2.5-pro",
+  "gemini-4-hydrogen",
+  "Ctrl + Enter",
+  "Python",
+  "TypeScript",
+  "REST",
+  "JSON",
+  "SDK",
+  "Markdown"
 ];
 
 const falsePositive = [];
@@ -281,6 +380,7 @@ const integrityIssues = [];
 const keys = Object.keys(dictionary);
 const seenNormalized = new Map();
 
+const ALLOWED_LATIN_VALUES = new Set(["Token"]);
 for (const k of keys) {
   const v = dictionary[k];
   if (k !== k.trim()) {
@@ -292,8 +392,11 @@ for (const k of keys) {
   if (k === v || normalizeKey(k) === normalizeKey(v)) {
     integrityIssues.push(`恒等词条: ${JSON.stringify(k)}`);
   }
-  if (!containsChinese(v)) {
+  if (!containsChinese(v) && !ALLOWED_LATIN_VALUES.has(v)) {
     integrityIssues.push(`译文不含中文: ${JSON.stringify(k)} -> ${JSON.stringify(v)}`);
+  }
+  if (v.includes("词元")) {
+    integrityIssues.push(`仍包含旧译法“词元”: ${JSON.stringify(k)} -> ${JSON.stringify(v)}`);
   }
   const nk = normalizeKey(k);
   if (seenNormalized.has(nk)) {
@@ -301,6 +404,45 @@ for (const k of keys) {
   } else {
     seenNormalized.set(nk, k);
   }
+}
+
+// 核心术语一致性与复合价格行全量汉化断言
+try {
+  assert.strictEqual(translateText("Tokens"), "Token");
+  assert.strictEqual(translateText("Maximum output tokens"), "最大输出 Token 数");
+  assert.strictEqual(translateText("Temperature"), "温度 (Temperature)");
+  assert.strictEqual(translateText("Grounding with Google Search"), "Google 搜索联网");
+  assert.strictEqual(translateText("Thinking summaries"), "思考过程摘要");
+  assert.strictEqual(translateText("Dashboard"), "信息中心");
+  assert.strictEqual(translateText("Billing"), "结算");
+  assert.strictEqual(translateText("Learn more"), "了解详情");
+  assert.strictEqual(translateText("Updated"), "已更新");
+  assert.strictEqual(translateText("Collapse navigation menu"), "收起导航菜单");
+  assert.strictEqual(translateText("32,768 tokens"), "32,768 Token");
+  assert.strictEqual(translateText("1,048,576 tokens"), "1,048,576 Token");
+  assert.strictEqual(translateText("0 / 1,048,576 tokens"), "0 / 1,048,576 Token");
+  assert.strictEqual(translateText("Updated 2 days ago"), "更新于 2 天前");
+  assert.strictEqual(translateText("Edited 5 minutes ago"), "编辑于 5 分钟前");
+  assert.strictEqual(translateText("Delete \"My Prompt\"?"), "确定要删除“My Prompt”吗？");
+  assert.strictEqual(
+    translateText("Text, image and video • Input: $0.25 / Output: $1.50"),
+    "文本、图片与视频 • 输入：$0.25 / 输出：$1.50"
+  );
+  assert.strictEqual(
+    translateText("Song generation (*Output per song) • Output: $0.10/req"),
+    "歌曲生成（*按每首歌曲输出计费） • 输出：$0.10/次请求"
+  );
+  assert.strictEqual(
+    translateText("Input: $0.75 / Output: $3.75 through December 31, 2026"),
+    "输入：$0.75 / 输出：$3.75（截至 December 31, 2026）"
+  );
+  assert.strictEqual(
+    translateText("Session: $0.09/min audio, $0.105/min audio + video. Thinking: $1.50 input / $7.50 output per 1M tokens."),
+    "会话：音频 $0.09/分钟，音视频 $0.105/分钟。思考：每 100 万 Token 输入 $1.50 / 输出 $7.50。"
+  );
+  reportPass("官方术语规范与复合计费/动态变量精确断言通过");
+} catch (err) {
+  reportFailure("术语规范或复合计费/动态变量断言失败", err.message);
 }
 
 if (dictMap.size !== keys.length) {
@@ -549,7 +691,16 @@ try {
     ["ms-cmark-node", {}, {}, "Settings"],
     ["div", { class: "monaco-editor" }, {}, "Type"],
     ["mat-tree", {}, {}, "Files"],
-    ["div", {}, { isContentEditable: true }, "Run"]
+    ["div", {}, { isContentEditable: true }, "Run"],
+    // 第二轮新增：用户数据单元格、模型 ID、代码编辑器、日志链接与附件芯片
+    ["td", { class: "name-cell" }, {}, "Home"],
+    ["td", { class: "cdk-column-Key" }, {}, "Settings"],
+    ["td", { class: "cdk-column-Project" }, {}, "Search"],
+    ["span", { class: "model-subtitle" }, {}, "Model"],
+    ["span", { "data-test-id": "model-name" }, {}, "Audio"],
+    ["ms-text-editor", {}, {}, "Type"],
+    ["a", { href: "/logs/abc123" }, {}, "Run"],
+    ["ms-file-chip", {}, {}, "Video"]
   ].map(([tag, attrs, opts, text]) => {
     const el = mock.doc.createElement(tag, attrs, opts);
     const inner = mock.doc.createElement("span");
@@ -586,6 +737,15 @@ try {
   );
   const ceText = ceBox.appendChild(mock.doc.createTextNode("Run"));
   body.appendChild(ceBox);
+
+  // "New" 上下文消歧：徽章内为 "新"，普通区域为 "新建"
+  const badgeWrap = mock.doc.createElement("ms-badge");
+  const badgeNew = badgeWrap.appendChild(mock.doc.createElement("span")).appendChild(mock.doc.createTextNode("New"));
+  body.appendChild(badgeWrap);
+
+  const envWrap = mock.doc.createElement("div");
+  const envNew = envWrap.appendChild(mock.doc.createElement("span")).appendChild(mock.doc.createTextNode("New"));
+  body.appendChild(envWrap);
 
   const domEngine = createDomEngine(mock.env);
   domEngine.enable();
@@ -629,6 +789,8 @@ try {
     "进行修改、添加新功能或提出任何问题"
   );
   assert.strictEqual(ceText.nodeValue, "Run");
+  assert.strictEqual(badgeNew.nodeValue, "新");
+  assert.strictEqual(envNew.nodeValue, "新建");
 
   // 验证 disable() 恢复原文，enable() 重新翻译
   domEngine.disable();
