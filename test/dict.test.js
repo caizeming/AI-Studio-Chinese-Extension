@@ -309,7 +309,72 @@ const samples = [
   "Video with native audio output • Output: $17.50",
   "Song generation (*Output per song) • Output: $0.10/req",
   "Text, Image, Video • Input: $1.50 / Output: $9.00",
-  "Session: $0.09/min audio, $0.105/min audio + video. Thinking: $1.50 input / $7.50 output per 1M tokens."
+  "Session: $0.09/min audio, $0.105/min audio + video. Thinking: $1.50 input / $7.50 output per 1M tokens.",
+  // 第三轮底层 TEXT_NODE + mattooltip 排查新增样本
+  "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the",
+  "OpenAPI schema object", "API documentation", "Use Policy", "Unpaid Services", "stateful features",
+  "Do not include personal, sensitive, or confidential information. Do not share a dataset with Google if your API client is available to end users in EEA, Switzerland, or the UK",
+  "Chat layout", "Bubbles", "Classic", "Default language", "Selected first when opening code snippets",
+  "Include chat history", "Add earlier turns to generated snippets",
+  "Combine multi-character operators like =>", "Code folding", "Collapse and expand code blocks",
+  "Sticky scroll", "Keep enclosing blocks pinned while scrolling", "Indentation guides",
+  "Property", "Add parameters", "Remove parameters", "My Drive", "Upload File",
+  "Doorstep Parcels QA", "Speed Sketch", "Start talking live", "Stream my webcam",
+  "The Hot Seat", "Cold Read", "Co-working Partner",
+  "Talk naturally in real time over voice, camera, or screen share. Interrupt anytime.",
+  "VOICE", "Current voice", "Low pitch", "Medium pitch", "High pitch", "Quiet and intimate.",
+  "Quiet and intimate. · Low pitch",
+  "Turn text into natural-sounding speech", "Explore Text to speech", "Create new dialog",
+  "The Everyday Assistant", "A helpful and professional personal assistant.",
+  "The Guarded NPC", "Creates multi-character dialogue in a fantasy setting.",
+  "The Energetic Co-Host", "Podcast style conversation.",
+  "The Master Storyteller", "Crafts storytelling narration.",
+  "The Ad Voiceover", "A smooth, premium commercial voice.",
+  "The Training Guide", "A clear and authoritative corporate trainer.",
+  "The Game Show Host", "A vibrant and theatrical host.",
+  "The Patient Teacher", "A patient and encouraging language teacher.",
+  "The Grizzled Detective", "The Mad Scientist",
+  "Explore thousands of voices", "Create new voice", "Model settings",
+  "Brand studio website", "Art director portfolio", "Ecommerce storefront",
+  "Electric car showcase", "Boutique hotel website", "Editorial fashion store",
+  "Graphic designer portfolio", "Photographer Portfolio", "Developer / Software Engineer Portfolio",
+  "Pages", "Features", "Built with", "Setup", "Nothing to connect. Runs in the browser.",
+  "Remix ideas", "Rebrand for my agency", "Add a pricing estimator", "Add an AI brand brief helper",
+  "Build a website with vibe coding", "Brand & Creative Agency Template",
+  "Plan", "Max", "Make changes right away", "No artifacts to show",
+  "When Gemini makes an implementation plan, it will show up here. Try asking for a plan in your next prompt.",
+  "Download as .zip file", "Standard project archive", "Show in editor", "Copy path", "Download",
+  "Types:", "Log", "Sources:", "Dismiss all", "Render Start", "Render End",
+  "Secrets", "Share the app", "Default to fullscreen", "Copy link", "Value", "AI Studio Free Tier", "Select key",
+  "Show columns", "Created", "Human Eval", "All time", "Last hour", "Success", "Fail",
+  "Search grounding", "Computer use", "MCP servers", "File search", "Google maps",
+  "No tools found", "Good", "Bad", "Has SI", "No SI", "Clear all filters",
+  "Gemini API log settings", "Storage",
+  "API request storage enables observability (logs) and server-side state management.",
+  "Retention",
+  "The oldest logs are automatically deleted on a rolling basis according to the selected retention timeframe below, or sooner if the storage limit is reached.",
+  "Delete project logs", "Name your dataset", "Share dataset with Google", "Create a dataset",
+  "Adjust harmful response settings", "Truncate response including and after string",
+  "Maximum number of tokens in response", "Output format that the model should generate",
+  "Background transparency mode for generated images", "Resolution of the generated images",
+  "Task for video generation", "Insert images、videos、audio或files", "Insert images、videos或files",
+  "Select the audio source for the speech-to-text feature", "Type of the property", "Delete property",
+  "Name of the function", "Description of the function", "Delete function declaration",
+  "Copy link to app", "Peak requests per minute", "Peak input tokens per minute", "Peak requests per day",
+  "View and manage settings", "Choose columns to show or hide.",
+  "Create a meal planner that generates weekly grocery lists", "Secret name", "Briefly describe your dataset.",
+  "Thoughts", "Thinking", "Thinking...", "Expand to view model thoughts", "Collapse thoughts",
+  "Rerun", "Rerun this turn", "Branch from here", "Good response", "Bad response", "Add a turn",
+  "Counting tokens...", "Copied to clipboard", "Link copied to clipboard", "Prompt saved",
+  "Saved to Drive", "Moved to trash", "Resource has been exhausted (e.g. check quota).",
+  "Quota exceeded", "Rate limit exceeded", "API key not valid. Please pass a valid API key.",
+  "Blocked by safety settings", "Content blocked",
+  // 新增动态正则样本
+  "1–2 of 2", "View all 7", "View all 11", "Search 2,000+ voices",
+  "55 days (Default)", "28 days", "7 days", "24 hours",
+  "Remove filter System Instruction", "Remove filter Date range",
+  "Frame rate of the generated video is currently limited to 24fps on Gemini Omni 1.2 Flash",
+  "Thought for 4.2 seconds", "Speaker 1"
 ];
 
 let hit = 0;
@@ -361,7 +426,18 @@ const noTranslate = [
   "REST",
   "JSON",
   "SDK",
-  "Markdown"
+  "Markdown",
+  // JSON Schema 小写类型关键字、API 专有名词与状态码不得被翻译
+  "string",
+  "number",
+  "integer",
+  "boolean",
+  "object",
+  "enum",
+  "GenerateContent API",
+  "Interactions API",
+  "400 BadRequest",
+  "UTC-8"
 ];
 
 const falsePositive = [];
@@ -546,12 +622,26 @@ function createMockDom() {
       return selector.split(",").some((part) => {
         const s = part.trim();
         if (!s) return false;
+        // tag.class (如 td.name-cell / span.model-subtitle)
+        const tagClass = s.match(/^([a-zA-Z0-9-]+)\.([a-zA-Z0-9_-]+)$/);
+        if (tagClass) {
+          if (this.tagName !== tagClass[1].toUpperCase()) return false;
+          const cls = this.getAttribute("class") || "";
+          return cls.split(/\s+/).includes(tagClass[2]);
+        }
+        // [attr] / tag[attr="val"] / tag[attr^="prefix"]
+        const attrMatch = s.match(/^([a-zA-Z0-9-]+)?\[([a-zA-Z0-9_-]+)(?:(\^?=)"([^"]*)")?\]$/);
+        if (attrMatch) {
+          const [, reqTag, attrName, op, expected] = attrMatch;
+          if (reqTag && this.tagName !== reqTag.toUpperCase()) return false;
+          if (!this.hasAttribute(attrName)) return false;
+          if (!op) return true;
+          const actual = this.getAttribute(attrName) || "";
+          return op === "^=" ? actual.startsWith(expected) : actual === expected;
+        }
         if (s.startsWith(".")) {
           const cls = this.getAttribute("class") || "";
           return cls.split(/\s+/).includes(s.slice(1));
-        }
-        if (s.startsWith("[") && s.endsWith("]")) {
-          return this.hasAttribute(s.slice(1, -1));
         }
         return this.tagName === s.toUpperCase();
       });
@@ -696,6 +786,11 @@ try {
     ["td", { class: "name-cell" }, {}, "Home"],
     ["td", { class: "cdk-column-Key" }, {}, "Settings"],
     ["td", { class: "cdk-column-Project" }, {}, "Search"],
+    ["td", { class: "cdk-column-Input" }, {}, "Input"],
+    ["td", { class: "cdk-column-Output" }, {}, "Output"],
+    ["td", { class: "cdk-column-Datasets" }, {}, "Datasets"],
+    ["td", { class: "cdk-column-System-Instruction" }, {}, "System Instruction"],
+    ["button", { "aria-label": "Google 账号：测试" }, {}, "Account"],
     ["span", { class: "model-subtitle" }, {}, "Model"],
     ["span", { "data-test-id": "model-name" }, {}, "Audio"],
     ["ms-text-editor", {}, {}, "Type"],
@@ -747,6 +842,42 @@ try {
   const envNew = envWrap.appendChild(mock.doc.createElement("span")).appendChild(mock.doc.createTextNode("New"));
   body.appendChild(envWrap);
 
+  // th 表头即便带有 cdk-column-* 类名也必须正常汉化（仅跳过 td 数据单元格）
+  const thInput = mock.doc.createElement("th", { class: "mat-mdc-header-cell cdk-column-Input" });
+  const thInputText = thInput.appendChild(mock.doc.createTextNode("Input"));
+  body.appendChild(thInput);
+
+  // 复合内联拆分段落测试 1：Structured outputs 帮助说明（2 个 <a> 拆成 5 段，验证不破坏 <a> 引用且可恢复）
+  const schemaHelp = mock.doc.createElement("p");
+  const sh1 = schemaHelp.appendChild(mock.doc.createTextNode("Enter an "));
+  const shLink1 = schemaHelp.appendChild(mock.doc.createElement("a", { href: "https://ai.google.dev/schema" }));
+  const sh2 = shLink1.appendChild(mock.doc.createTextNode("OpenAPI schema object"));
+  const sh3 = schemaHelp.appendChild(mock.doc.createTextNode(" to constrain the model output. See the "));
+  const shLink2 = schemaHelp.appendChild(mock.doc.createElement("a", { href: "https://ai.google.dev/docs" }));
+  const sh4 = shLink2.appendChild(mock.doc.createTextNode("API documentation"));
+  const sh5 = schemaHelp.appendChild(mock.doc.createTextNode(" for examples."));
+  body.appendChild(schemaHelp);
+
+  // 复合内联拆分段落测试 2：/logs 日志设置说明（内联 <code> 必须原封不动保留）
+  const logSettingP = mock.doc.createElement("p");
+  const ls1 = logSettingP.appendChild(
+    mock.doc.createTextNode(
+      "With this disabled, GenerateContent API (standard Gemini API) requests are not stored. To override this, set "
+    )
+  );
+  const lsCode = logSettingP.appendChild(mock.doc.createElement("code"));
+  const lsCodeText = lsCode.appendChild(mock.doc.createTextNode("store: true"));
+  const ls2 = logSettingP.appendChild(mock.doc.createTextNode(" in the API to opt-in per request."));
+  body.appendChild(logSettingP);
+
+  // 复合内联拆分段落测试 3：/apps 首页 5 个逐词动画 <span>
+  const heroH1 = mock.doc.createElement("h1");
+  const heroSpans = ["Build", "your", "ideas", "with", "Gemini"].map((w) => {
+    const sp = heroH1.appendChild(mock.doc.createElement("span"));
+    return sp.appendChild(mock.doc.createTextNode(w));
+  });
+  body.appendChild(heroH1);
+
   const domEngine = createDomEngine(mock.env);
   domEngine.enable();
 
@@ -791,13 +922,42 @@ try {
   assert.strictEqual(ceText.nodeValue, "Run");
   assert.strictEqual(badgeNew.nodeValue, "新");
   assert.strictEqual(envNew.nodeValue, "新建");
+  assert.strictEqual(thInputText.nodeValue, "输入");
 
-  // 验证 disable() 恢复原文，enable() 重新翻译
+  // 验证复合内联拆分段落原地汉化且保留原 DOM 元素引用与 <code> 内容
+  assert.strictEqual(sh1.nodeValue, "输入 ");
+  assert.strictEqual(sh2.nodeValue, "OpenAPI Schema 对象");
+  assert.strictEqual(sh3.nodeValue, " 以约束模型输出格式。示例请参阅 ");
+  assert.strictEqual(sh4.nodeValue, "API 文档");
+  assert.strictEqual(sh5.nodeValue, "。");
+  assert.strictEqual(schemaHelp.childNodes[1], shLink1);
+  assert.strictEqual(schemaHelp.childNodes[3], shLink2);
+
+  assert.strictEqual(
+    ls1.nodeValue,
+    "关闭此项后，系统不会存储 GenerateContent API（标准 Gemini API）请求。如需覆盖此设置，请在 API 请求中设置 "
+  );
+  assert.strictEqual(lsCodeText.nodeValue, "store: true");
+  assert.strictEqual(ls2.nodeValue, " 以按单次请求启用存储。");
+
+  assert.deepStrictEqual(
+    heroSpans.map((n) => n.nodeValue),
+    ["使用", " Gemini ", "构建", "你的", "想法"]
+  );
+
+  // 验证 disable() 恢复原文（含复合拆分段落的所有子文本节点），enable() 重新翻译
   domEngine.disable();
   assert.strictEqual(releaseText.nodeValue, "Release date: 9月 2, 2026");
   assert.strictEqual(insertText.nodeValue, "Insert: ");
   assert.strictEqual(promptInput.getAttribute("placeholder"), "Enter a prompt");
   assert.strictEqual(textarea.getAttribute("placeholder"), "Add stop...");
+  assert.strictEqual(sh1.nodeValue, "Enter an ");
+  assert.strictEqual(sh2.nodeValue, "OpenAPI schema object");
+  assert.strictEqual(sh5.nodeValue, " for examples.");
+  assert.deepStrictEqual(
+    heroSpans.map((n) => n.nodeValue),
+    ["Build", "your", "ideas", "with", "Gemini"]
+  );
 
   domEngine.enable();
   assert.strictEqual(releaseText.nodeValue, "发布日期：9月 2, 2026");

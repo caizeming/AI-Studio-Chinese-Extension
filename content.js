@@ -9,8 +9,9 @@
 //   5. 属性翻译：仅 placeholder（title/aria-label/data-tooltip 与 tooltip 系统冲突会卡死，已禁用）
 //   6. characterData 监听：Angular 重新渲染把文本改回英文后自动重译
 //   7. 防重复/防循环：WeakMap 记录已处理文本 + 写回前判等 + 丢弃自身 mutation
-//   8. 内容保护：跳过代码块、图标字体、代码编辑器与对话消息区，避免误翻
-//   9. 开关支持：配合 popup 与 chrome.storage.local 支持即时暂停与恢复原文
+//   8. 复合内联段落翻译：零 innerHTML 原地更新被 <a>/<code>/<strong>/<span> 拆分的句子，保留事件与节点引用
+//   9. 严控内容与用户数据边界：跳过代码块、编辑器、文件树、图标字体、对话正文、用户数据单元格与模型 ID
+//  10. 开关支持：配合 popup 与 chrome.storage.local 支持即时暂停与无损恢复原文
 //
 // 文件结构：词典与规则在前（无 DOM 依赖，可用 Node.js 单独测试），DOM 引擎工厂在后。
 // =====================================================================
@@ -807,7 +808,203 @@ const dictionary = {
   "Custom Tools": "自定义工具",
   "Rating": "评分",
   "System Instruction": "系统指令",
-  "Choose visible columns": "选择显示列"
+  "Choose visible columns": "选择显示列",
+
+  // === 被内联链接拆分段落的独立兜底片段 ===
+  "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the": "用量数据最多可能需要 15 分钟更新。此处显示的是 API 用量，不包含 AI Studio 界面使用量（未选择 API 密钥时免费）。如需查看延迟/流量数据及按方法筛选，请访问 ",
+  "OpenAPI schema object": "OpenAPI Schema 对象",
+  "API documentation": "API 文档",
+  "Use Policy": "使用政策",
+  "Unpaid Services": "免费层级服务",
+  "stateful features": "有状态功能",
+  "Do not include personal, sensitive, or confidential information. Do not share a dataset with Google if your API client is available to end users in EEA, Switzerland, or the UK": "请勿包含个人、敏感或机密信息。如果你的 API 客户端面向欧洲经济区（EEA）、瑞士或英国的终端用户提供服务，请勿与 Google 共享数据集。",
+
+  // === 用户设置（Playground 与 Build 子页签补充） ===
+  "Chat layout": "对话布局",
+  "Bubbles": "气泡模式",
+  "Classic": "经典模式",
+  "Default language": "默认语言",
+  "Selected first when opening code snippets": "打开代码片段时默认选中",
+  "Include chat history": "包含对话历史",
+  "Add earlier turns to generated snippets": "将此前的对话轮次一并加入生成的代码中",
+  "Combine multi-character operators like =>": "合并多字符运算符（如 =>）",
+  "Code folding": "代码折叠",
+  "Collapse and expand code blocks": "折叠与展开代码块",
+  "Sticky scroll": "粘性滚动",
+  "Keep enclosing blocks pinned while scrolling": "滚动时在顶部固定显示当前外层代码块",
+  "Indentation guides": "缩进参考线",
+
+  // === 可视化编辑器（Visual Editor）与插入菜单变体 ===
+  "Property": "属性",
+  "Add parameters": "添加参数",
+  "Remove parameters": "移除参数",
+  "My Drive": "我的云端硬盘",
+  "Upload File": "上传文件",
+
+  // === Decisions / Live / 语音库 / 语音合成（/generate-speech） ===
+  "Doorstep Parcels QA": "门口包裹质检",
+  "Speed Sketch": "快速草图识别",
+  "Start talking live": "开始实时对话",
+  "Stream my webcam": "开启摄像头画面",
+  "The Hot Seat": "快问快答挑战",
+  "Cold Read": "即兴台词试读",
+  "Co-working Partner": "协作办公搭档",
+  "Talk naturally in real time over voice, camera, or screen share. Interrupt anytime.": "通过语音、摄像头或屏幕共享进行自然的实时对话，随时可以打断。",
+  "VOICE": "音色",
+  "Current voice": "当前音色",
+  "Low pitch": "低音调",
+  "Medium pitch": "中音调",
+  "High pitch": "高音调",
+  "Quiet and intimate.": "安静亲切。",
+  "Turn text into natural-sounding speech": "将文本转换为自然流畅的语音",
+  "Explore Text to speech": "探索文本转语音",
+  "Create new dialog": "创建新对话剧本",
+  "The Everyday Assistant": "日常全能助手",
+  "A helpful and professional personal assistant.": "乐于助人且专业的私人助手。",
+  "The Guarded NPC": "警惕的游戏 NPC",
+  "Creates multi-character dialogue in a fantasy setting.": "创作奇幻背景下的多角色对话。",
+  "The Energetic Co-Host": "活力播客搭档",
+  "Podcast style conversation.": "播客风格的轻松对谈。",
+  "The Master Storyteller": "故事讲述大师",
+  "Crafts storytelling narration.": "演绎引人入胜的故事旁白。",
+  "The Ad Voiceover": "商业广告配音",
+  "A smooth, premium commercial voice.": "顺滑且富有质感的商业广告声线。",
+  "The Training Guide": "企业培训讲师",
+  "A clear and authoritative corporate trainer.": "吐字清晰、专业权威的企业培训师。",
+  "The Game Show Host": "综艺节目主持",
+  "A vibrant and theatrical host.": "充满活力与戏剧张力的节目主持人。",
+  "The Patient Teacher": "耐心的语言教师",
+  "A patient and encouraging language teacher.": "耐心细致、善于鼓励的语言老师。",
+  "The Grizzled Detective": "沧桑硬汉侦探",
+  "The Mad Scientist": "疯狂科学家",
+  "Explore thousands of voices": "探索数千种音色",
+  "Create new voice": "创建新音色",
+  "Model settings": "模型设置",
+
+  // === Build 应用详情、产物、导出、调试面板与分享密钥 ===
+  "Brand studio website": "品牌工作室官网",
+  "Art director portfolio": "艺术总监作品集",
+  "Ecommerce storefront": "电商精品店面",
+  "Electric car showcase": "电动汽车展示站",
+  "Boutique hotel website": "精品酒店官网",
+  "Editorial fashion store": "时尚买手店",
+  "Graphic designer portfolio": "平面设计师作品集",
+  "Photographer Portfolio": "摄影师作品集",
+  "Developer / Software Engineer Portfolio": "开发者 / 软件工程师作品集",
+  "Pages": "页面",
+  "Features": "功能特性",
+  "Built with": "技术栈",
+  "Setup": "环境配置",
+  "Nothing to connect. Runs in the browser.": "无需额外连接，直接在浏览器中运行。",
+  "Remix ideas": "二次创作灵感",
+  "Rebrand for my agency": "改编为我的工作室品牌",
+  "Add a pricing estimator": "添加报价估算器",
+  "Add an AI brand brief helper": "添加 AI 品牌简报助手",
+  "Build a website with vibe coding": "使用 Vibe 编码构建网站",
+  "Brand & Creative Agency Template": "品牌与创意机构模板",
+  "Plan": "规划模式",
+  "Max": "最大模式",
+  "Make changes right away": "直接执行代码修改",
+  "No artifacts to show": "暂无可显示的产物",
+  "When Gemini makes an implementation plan, it will show up here. Try asking for a plan in your next prompt.": "当 Gemini 生成实现方案时，会显示在这里。试试在下一条提示词中让它先制定计划。",
+  "Download as .zip file": "下载为 .zip 压缩包",
+  "Standard project archive": "标准项目归档文件",
+  "Show in editor": "在编辑器中显示",
+  "Copy path": "复制路径",
+  "Download": "下载",
+  "Types:": "类型：",
+  "Log": "日志",
+  "Sources:": "来源：",
+  "Dismiss all": "全部清除",
+  "Render Start": "渲染开始",
+  "Render End": "渲染结束",
+  "Secrets": "密钥（Secrets）",
+  "Share the app": "分享应用",
+  "Default to fullscreen": "默认全屏打开",
+  "Copy link": "复制链接",
+  "Value": "值",
+  "AI Studio Free Tier": "AI Studio 免费层级",
+  "Select key": "选择密钥",
+
+  // === 日志管理（/logs）子筛选菜单、日志存储设置与创建数据集 ===
+  "Show columns": "显示列",
+  "Created": "创建时间",
+  "Human Eval": "人工评估",
+  "All time": "全部时间",
+  "Last hour": "最近 1 小时",
+  "Success": "成功",
+  "Fail": "失败",
+  "Search grounding": "Google 搜索联网",
+  "Computer use": "计算机操作（Computer Use）",
+  "MCP servers": "MCP 服务器",
+  "File search": "文件搜索",
+  "Google maps": "Google 地图",
+  "No tools found": "未找到工具",
+  "Good": "好评",
+  "Bad": "差评",
+  "Has SI": "含系统指令",
+  "No SI": "无系统指令",
+  "Clear all filters": "清除所有筛选条件",
+  "Gemini API log settings": "Gemini API 日志设置",
+  "Storage": "日志存储",
+  "API request storage enables observability (logs) and server-side state management.": "开启 API 请求存储即可使用可观测性（日志）与服务端状态管理功能。",
+  "Retention": "保留期限",
+  "The oldest logs are automatically deleted on a rolling basis according to the selected retention timeframe below, or sooner if the storage limit is reached.": "系统会按下方所选保留期限滚动自动删除最早的日志；若达到存储上限则会提前清理。",
+  "Delete project logs": "删除项目日志",
+  "Name your dataset": "为数据集命名",
+  "Share dataset with Google": "与 Google 共享数据集",
+  "Create a dataset": "创建数据集",
+
+  // === 全站悬浮提示（mattooltip）与新增占位符（placeholder） ===
+  "Adjust harmful response settings": "调整有害内容拦截设置",
+  "Truncate response including and after string": "遇到指定字符串时截断后续输出",
+  "Maximum number of tokens in response": "单次回复允许的最大 Token 数",
+  "Output format that the model should generate": "模型应生成的输出格式",
+  "Background transparency mode for generated images": "生成图片的背景透明模式",
+  "Resolution of the generated images": "生成图片的分辨率",
+  "Task for video generation": "视频生成任务类型",
+  "Insert images、videos、audio或files": "插入图片、视频、音频或文件",
+  "Insert images、videos或files": "插入图片、视频或文件",
+  "Select the audio source for the speech-to-text feature": "选择语音转文本功能的音频输入源",
+  "Type of the property": "属性的数据类型",
+  "Delete property": "删除属性",
+  "Name of the function": "函数名称",
+  "Description of the function": "函数功能描述",
+  "Delete function declaration": "删除函数声明",
+  "Copy link to app": "复制应用链接",
+  "Peak requests per minute": "每分钟峰值请求数（RPM）",
+  "Peak input tokens per minute": "每分钟峰值输入 Token 数（TPM）",
+  "Peak requests per day": "每日峰值请求数（RPD）",
+  "View and manage settings": "查看与管理设置",
+  "Choose columns to show or hide.": "选择要显示或隐藏的表格列。",
+  "Create a meal planner that generates weekly grocery lists": "创建一个可自动生成每周采购清单的膳食规划应用",
+  "Secret name": "密钥名称",
+  "Briefly describe your dataset.": "简要描述你的数据集。",
+
+  // === 对话进行态 UI 控件、Toast 提示与常见配额报错 ===
+  "Thoughts": "思考过程",
+  "Thinking": "思考过程",
+  "Thinking...": "思考中...",
+  "Expand to view model thoughts": "展开查看模型思考过程",
+  "Collapse thoughts": "收起思考过程",
+  "Rerun": "重新运行",
+  "Rerun this turn": "重新运行此轮",
+  "Branch from here": "从此处创建分支",
+  "Good response": "回答得好",
+  "Bad response": "回答不好",
+  "Add a turn": "添加对话轮次",
+  "Counting tokens...": "正在计算 Token...",
+  "Copied to clipboard": "已复制到剪贴板",
+  "Link copied to clipboard": "链接已复制到剪贴板",
+  "Prompt saved": "提示词已保存",
+  "Saved to Drive": "已保存到云端硬盘",
+  "Moved to trash": "已移入回收站",
+  "Resource has been exhausted (e.g. check quota).": "资源配额已耗尽（请检查配额限制）。",
+  "Quota exceeded": "超出配额限制",
+  "Rate limit exceeded": "超出速率限制",
+  "API key not valid. Please pass a valid API key.": "API 密钥无效，请提供有效的 API 密钥。",
+  "Blocked by safety settings": "已被安全设置拦截",
+  "Content blocked": "内容已被拦截"
 };
 
 // ==================== 2. 前缀规则 ====================
@@ -877,6 +1074,15 @@ const regexRules = [
   [/^([<>]=?\s*[\d,.]+[KMB]?)\s+tokens?$/i, (m) => `${m[1]} Token`],
   [/^([\d,]+)\s+logs?\s+selected$/, (m) => `已选择 ${m[1]} 条日志`],
   [/^([\d,]+)\s+items?\s+selected$/i, (m) => `已选择 ${m[1]} 项`],
+  [/^View all\s+(\d+)$/i, (m) => `查看全部 ${m[1]} 项`],
+  [/^Search\s+([\d,]+\+?)\s+voices$/i, (m) => `搜索 ${m[1]} 种音色`],
+  [/^(\d+)\s+days?\s*\(Default\)$/i, (m) => `${m[1]} 天（默认）`],
+  [/^(\d+)\s+days?$/i, (m) => `${m[1]} 天`],
+  [/^(\d+)\s+hours?$/i, (m) => `${m[1]} 小时`],
+  [/^Remove filter\s+(.{1,50})$/, (m) => `移除筛选条件：${dictMap.get(m[1]) || m[1]}`],
+  [/^Frame rate of the generated video is currently limited to\s+(\S+)\s+on\s+(.{2,50})$/, (m) => `当前 ${m[2]} 生成视频的帧率限制为 ${m[1]}`],
+  [/^Thought for\s+([\d.]+)\s*(?:s|sec|secs|second|seconds)$/i, (m) => `已思考 ${m[1]} 秒`],
+  [/^Speaker\s+(\d+)$/i, (m) => `说话人 ${m[1]}`],
   [/^Delete\s+["“](.+?)["”]\?$/, (m) => `确定要删除“${m[1]}”吗？`],
   [/^Remove\s+["“](.+?)["”]\?$/, (m) => `确定要移除“${m[1]}”吗？`],
   [/^Rename\s+["“](.+?)["”]\??$/, (m) => `重命名“${m[1]}”`],
@@ -997,22 +1203,25 @@ function translateText(text) {
     return core;
   }
 
-  // 复合价格/元数据行（如 "Text, image and video • Input: $0.25 / Output: $1.50"）
-  // 必须在整句 token 兜底之前按 " • " 逐段组合翻译，避免仅替换 Input:/Output: 而漏翻前半段
-  if (normalized.length <= 160 && normalized.includes(" • ")) {
-    const parts = normalized.split(" • ");
-    let changed = false;
-    const translatedParts = parts.map((part) => {
-      const res = translateSingleSegment(part);
-      if (res !== null && res !== part) {
-        changed = true;
-        return res;
+  // 复合价格/音色特征/元数据行（如 "Text, image and video • Input: $0.25 / Output: $1.50"
+  // 或 "Quiet and intimate. · Low pitch"）必须在整句 token 兜底之前逐段组合翻译
+  if (normalized.length <= 160) {
+    for (const sep of [" • ", " · "]) {
+      if (!normalized.includes(sep)) continue;
+      const parts = normalized.split(sep);
+      let changed = false;
+      const translatedParts = parts.map((part) => {
+        const res = translateSingleSegment(part);
+        if (res !== null && res !== part) {
+          changed = true;
+          return res;
+        }
+        return part;
+      });
+      if (changed) {
+        const joined = translatedParts.join(sep);
+        return joined !== text && joined !== normalized ? joined : null;
       }
-      return part;
-    });
-    if (changed) {
-      const joined = translatedParts.join(" • ");
-      return joined !== text && joined !== normalized ? joined : null;
     }
   }
 
@@ -1039,7 +1248,7 @@ const SKIP_CONTAINER_TAGS = new Set([
 ]);
 // 仅跳过文本内容（不跳过自身 placeholder 属性）的标签
 const SKIP_TEXT_TAGS = new Set(["INPUT", "TEXTAREA"]);
-// 代码编辑器、对话/Markdown 内容、用户数据单元格、模型 ID 与附件文件名等严禁翻译容器
+// 代码编辑器、对话/Markdown 内容、用户数据单元格（仅限 td，绝不跳过 th 表头）、模型 ID 与附件文件名等严禁翻译容器
 const SKIP_CONTAINER_SELECTOR = [
   ".monaco-editor",
   ".cm-editor",
@@ -1055,7 +1264,17 @@ const SKIP_CONTAINER_SELECTOR = [
   "td.mat-column-Key",
   "td.cdk-column-Project",
   "td.mat-column-Project",
+  "td.cdk-column-Input",
+  "td.mat-column-Input",
+  "td.cdk-column-Output",
+  "td.mat-column-Output",
+  "td.cdk-column-Datasets",
+  "td.mat-column-Datasets",
+  "td.cdk-column-System-Instruction",
+  "td.mat-column-System-Instruction",
   "a[href^=\"/logs/\"]",
+  "button[aria-label^=\"Google 账号\"]",
+  "button[aria-label^=\"Google Account\"]",
   "ms-media-chip",
   "ms-file-chip",
   ".file-name",
@@ -1063,25 +1282,37 @@ const SKIP_CONTAINER_SELECTOR = [
   ".attachment-name",
   ".property-name",
   ".function-name",
+  ".voice-name",
   "span.model-subtitle",
   "[data-test-id=\"model-name\"]"
 ].join(", ");
-const SKIP_CONTAINER_CLASSES = [
+const ANY_SKIP_CLASSES = [
   "monaco-editor",
   "cm-editor",
   "CodeMirror",
+  "model-subtitle",
+  "file-name",
+  "filename",
+  "attachment-name",
+  "property-name",
+  "function-name",
+  "voice-name"
+];
+const TD_ONLY_SKIP_CLASSES = [
   "name-cell",
   "mat-column-name",
   "cdk-column-Key",
   "mat-column-Key",
   "cdk-column-Project",
   "mat-column-Project",
-  "model-subtitle",
-  "file-name",
-  "filename",
-  "attachment-name",
-  "property-name",
-  "function-name"
+  "cdk-column-Input",
+  "mat-column-Input",
+  "cdk-column-Output",
+  "mat-column-Output",
+  "cdk-column-Datasets",
+  "mat-column-Datasets",
+  "cdk-column-System-Instruction",
+  "mat-column-System-Instruction"
 ];
 const SKIP_CONTAINER_TAG_NAMES = new Set([
   "MS-TEXT-EDITOR",
@@ -1092,6 +1323,73 @@ const SKIP_CONTAINER_TAG_NAMES = new Set([
   "MS-MEDIA-CHIP",
   "MS-FILE-CHIP"
 ]);
+
+// 被内联 <a> / <code> / <strong> / <span> 拆分的复合 UI 段落规则：
+// 仅原地更新各槽位的 TEXT_NODE.nodeValue（null 表示保留如 <CODE> 的原节点不动），
+// 绝不使用 innerHTML，100% 保留超链接点击事件、Angular 绑定与开关无损恢复能力。
+const COMPOUND_ELEMENT_RULES = new Map([
+  // 1. Structured outputs -> Edit JSON schema 顶部说明（2 个 <a>）
+  [
+    "Enter an | <A:OpenAPI schema object> | to constrain the model output. See the | <A:API documentation> | for examples.",
+    ["输入 ", "OpenAPI Schema 对象", " 以约束模型输出格式。示例请参阅 ", "API 文档", "。"]
+  ],
+  // 2. Function calling -> Edit function declarations 顶部说明（1 个 <a>）
+  [
+    "Enter a list of function declarations for the model to call upon. See the | <A:API documentation> | for examples.",
+    ["输入可供模型调用的函数声明列表。示例请参阅 ", "API 文档", "。"]
+  ],
+  // 3. Safety settings 弹窗底部服务条款与使用政策合规提示（3 个 <a>，兼容有无句号节点）
+  [
+    "You are responsible for ensuring that safety settings for your intended use case comply with the | <A:Terms> | and | <A:Use Policy> | <A:Learn more>",
+    ["你有责任确保所选安全设置符合目标使用场景的", "服务条款", "与", "使用政策", " · 了解详情"]
+  ],
+  [
+    "You are responsible for ensuring that safety settings for your intended use case comply with the | <A:Terms> | and | <A:Use Policy> | . | <A:Learn more>",
+    ["你有责任确保所选安全设置符合目标使用场景的", "服务条款", "与", "使用政策", "。", "了解详情"]
+  ],
+  // 4. /usage 用量页底部 Cloud Console 说明（兼容有无尾部句号节点）
+  [
+    "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the | <A:Cloud Console>",
+    ["用量数据最多可能需要 15 分钟更新。此处显示的是 API 用量，不包含 AI Studio 界面使用量（未选择 API 密钥时免费）。如需查看延迟/流量数据及按方法筛选，请访问 ", "Cloud Console"]
+  ],
+  [
+    "Usage data may take up to 15 minutes to update. Usage information displayed is for the API and does not reflect AI Studio usage, which is offered free of charge (when no API key is selected). For latency/traffic data & method filtering please visit the | <A:Cloud Console> | .",
+    ["用量数据最多可能需要 15 分钟更新。此处显示的是 API 用量，不包含 AI Studio 界面使用量（未选择 API 密钥时免费）。如需查看延迟/流量数据及按方法筛选，请访问 ", "Cloud Console", "。"]
+  ],
+  // 5. /logs 创建数据集弹窗隐私与免费服务条款声明（<a> + <strong>）
+  [
+    "When you share a dataset with Google, your logs in that dataset, including requests and responses, will be processed in accordance with our | <A:Terms> | for \" | <A:Unpaid Services> | \" meaning the dataset may be used to develop and improve Google products, services, and machine learning technologies, including improving and training our models. | <STRONG:Do not include personal, sensitive, or confidential information. Do not share a dataset with Google if your API client is available to end users in EEA, Switzerland, or the UK> | <A:Learn more>",
+    ["与 Google 共享数据集时，该数据集中的日志（含请求与响应）将依据我们的", "服务条款", "中关于“", "免费层级服务", "”的规定进行处理，即该数据集可能用于开发和改进 Google 产品、服务及机器学习技术（包括改进和训练模型）。", "请勿包含个人、敏感或机密信息。如果你的 API 客户端面向欧洲经济区（EEA）、瑞士或英国的终端用户提供服务，请勿与 Google 共享数据集。", "了解详情"]
+  ],
+  [
+    "When you share a dataset with Google, your logs in that dataset, including requests and responses, will be processed in accordance with our | <A:Terms> | for \" | <A:Unpaid Services> | \" meaning the dataset may be used to develop and improve Google products, services, and machine learning technologies, including improving and training our models. | <STRONG:Do not include personal, sensitive, or confidential information. Do not share a dataset with Google if your API client is available to end users in EEA, Switzerland, or the UK> | . | <A:Learn more>",
+    ["与 Google 共享数据集时，该数据集中的日志（含请求与响应）将依据我们的", "服务条款", "中关于“", "免费层级服务", "”的规定进行处理，即该数据集可能用于开发和改进 Google 产品、服务及机器学习技术（包括改进和训练模型）。", "请勿包含个人、敏感或机密信息。如果你的 API 客户端面向欧洲经济区（EEA）、瑞士或英国的终端用户提供服务，请勿与 Google 共享数据集。", "。", "了解详情"]
+  ],
+  // 6. /logs Gemini API 日志设置弹窗：GenerateContent API（保留内联 <CODE> 不变）
+  [
+    "With this disabled, GenerateContent API (standard Gemini API) requests are not stored. To override this, set | <CODE> | in the API to opt-in per request.",
+    ["关闭此项后，系统不会存储 GenerateContent API（标准 Gemini API）请求。如需覆盖此设置，请在 API 请求中设置 ", null, " 以按单次请求启用存储。"]
+  ],
+  // 7. /logs Gemini API 日志设置弹窗：Interactions API（<a> + 保留内联 <CODE> 不变）
+  [
+    "With this disabled, Interactions API requests are not stored, disabling | <A:stateful features> | . To override this, set | <CODE> | in the API to opt-in per request.",
+    ["关闭此项后，系统不会存储 Interactions API 请求，且将停用", "有状态功能", "。如需覆盖此设置，请在 API 请求中设置 ", null, " 以按单次请求启用存储。"]
+  ],
+  // 8. /apps 首页逐词动画标题（保留各动画 <span> 元素结构）
+  [
+    "<SPAN:Build> | <SPAN:your> | <SPAN:ideas> | <SPAN:with> | <SPAN:Gemini>",
+    ["使用", " Gemini ", "构建", "你的", "想法"]
+  ],
+  [
+    "Build | <SPAN:your> | <SPAN:ideas> | <SPAN:with> | <SPAN:Gemini>",
+    ["使用 ", "Gemini ", "构建", "你的", "想法"]
+  ],
+  [
+    "<SPAN:your> | <SPAN:ideas> | <SPAN:with> | <SPAN:Gemini>",
+    ["结合", " Gemini ", "实现", "你的想法"]
+  ]
+]);
+const INLINE_COMPOUND_TAGS = new Set(["A", "STRONG", "B", "SPAN"]);
 // Material / Google 图标字体：文本内容是图标连字名（如 "menu_open"/"search"/"code"）
 const ICON_CLASS_RE = /material-symbols|material-icons|google-symbols/i;
 
@@ -1153,9 +1451,9 @@ function createDomEngine(env = {}) {
   function matchesSkipSelector(el) {
     if (typeof el.matches === "function") {
       try {
-        if (el.matches(SKIP_CONTAINER_SELECTOR)) return true;
+        return el.matches(SKIP_CONTAINER_SELECTOR);
       } catch (_) {
-        // 忽略非法/不支持的 selector 实现，继续使用属性回退判断
+        // 仅当宿主环境不支持复杂 CSS 选择器抛出异常时，回退至下方属性精确匹配
       }
     }
     const tag = (el.tagName || "").toUpperCase();
@@ -1163,15 +1461,94 @@ function createDomEngine(env = {}) {
     if (el.getAttribute) {
       if (el.getAttribute("data-test-id") === "model-name") return true;
       if (tag === "A" && (el.getAttribute("href") || "").startsWith("/logs/")) return true;
+      if (tag === "BUTTON") {
+        const aria = el.getAttribute("aria-label") || "";
+        if (aria.startsWith("Google 账号") || aria.startsWith("Google Account")) return true;
+      }
     }
     const cls = el.getAttribute ? el.getAttribute("class") : "";
     if (typeof cls === "string" && cls) {
       const tokens = cls.split(/\s+/);
-      for (const t of SKIP_CONTAINER_CLASSES) {
+      for (const t of ANY_SKIP_CLASSES) {
         if (tokens.includes(t)) return true;
+      }
+      if (tag === "TD") {
+        for (const t of TD_ONLY_SKIP_CLASSES) {
+          if (tokens.includes(t)) return true;
+        }
       }
     }
     return false;
+  }
+
+  function normalizeCompoundSlot(s) {
+    return normalizeKey(s).replace(/[\u201c\u201d]/g, "\"");
+  }
+
+  // 原地翻译被内联子元素（<a>/<code>/<strong>/<span>）拆分的复合段落（不使用 innerHTML）
+  function translateCompoundElement(el) {
+    if (!el || el.nodeType !== NODE_ELEMENT) return false;
+    const children = el.childNodes;
+    if (!children || children.length < 2 || children.length > 12) return false;
+    if (shouldSkipContainer(el)) return false;
+
+    let hasElementChild = false;
+    const slots = [];
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i];
+      if (child.nodeType === NODE_TEXT) {
+        const raw = child.nodeValue || "";
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (raw.length > MAX_TEXT_LEN) return false;
+        slots.push({ node: child, key: normalizeCompoundSlot(trimmed) });
+      } else if (child.nodeType === NODE_ELEMENT) {
+        hasElementChild = true;
+        const cTag = (child.tagName || "").toUpperCase();
+        if (cTag === "CODE") {
+          slots.push({ node: null, key: "<CODE>" });
+        } else if (INLINE_COMPOUND_TAGS.has(cTag) && !hasIconClass(child)) {
+          const grand = child.childNodes;
+          if (!grand || grand.length === 0) return false;
+          let singleText = null;
+          for (let j = 0; j < grand.length; j++) {
+            const g = grand[j];
+            if (g.nodeType === NODE_ELEMENT) return false;
+            if (g.nodeType === NODE_TEXT && (g.nodeValue || "").trim()) {
+              if (singleText !== null) return false;
+              singleText = g;
+            }
+          }
+          if (!singleText || (singleText.nodeValue || "").length > MAX_TEXT_LEN) return false;
+          slots.push({
+            node: singleText,
+            key: `<${cTag}:${normalizeCompoundSlot(singleText.nodeValue.trim())}>`
+          });
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
+    }
+
+    if (!hasElementChild || slots.length < 2) return false;
+    const signature = slots.map((s) => s.key).join(" | ");
+    const replacements = COMPOUND_ELEMENT_RULES.get(signature);
+    if (!replacements || replacements.length !== slots.length) return false;
+
+    for (let i = 0; i < slots.length; i++) {
+      const target = replacements[i];
+      const textNode = slots[i].node;
+      if (target === null || !textNode) continue;
+      const orig = textNode.nodeValue;
+      if (target !== orig) {
+        originalTextMap.set(textNode, { original: orig, lastTranslated: target });
+        textNode.nodeValue = target;
+      }
+      processedText.set(textNode, target);
+    }
+    return true;
   }
 
   function isBadgeContext(node) {
@@ -1323,6 +1700,8 @@ function createDomEngine(env = {}) {
       return;
     }
 
+    translateCompoundElement(rootNode);
+
     const walker = doc.createTreeWalker(
       rootNode,
       SHOW_ELEMENT | SHOW_TEXT,
@@ -1333,6 +1712,7 @@ function createDomEngine(env = {}) {
             if (shouldSkipContainer(n) || SKIP_TEXT_TAGS.has(tag)) {
               return FILTER_REJECT;
             }
+            translateCompoundElement(n);
             return FILTER_SKIP;
           }
           return FILTER_ACCEPT;

@@ -3,13 +3,14 @@
 这是一个轻量级的 Edge/Chrome 浏览器扩展，用于将 [Google AI Studio](https://aistudio.google.com/) 的英文界面实时翻译为中文。
 
 ## 功能特点
-* **全局界面汉化**：覆盖侧边栏、Playground（实验场）、Images/Video/Audio/Live/Decisions 模式、运行设置、安全设置、结构化输出/函数声明弹窗、获取代码、对比模式、语音库筛选、全量 51 模型详情卡片、Build 应用库与 Build IDE、用户设置、命令面板与快捷键、管理与仪表板（用量、智能体、API 日志）等主要界面。
-* **一键开关与无损恢复**：点击浏览器工具栏的扩展图标即可随时暂停或恢复汉化，暂停时自动将已翻译的界面文本与占位符还原为英文，无需刷新页面。
+* **全局界面汉化**：覆盖侧边栏、Playground（实验场）、Images/Video/Audio/Live/Decisions 模式、文本转语音（`/generate-speech`）、运行设置、安全设置、结构化输出/函数声明可视化与代码编辑器弹窗、获取代码、对比模式、语音库筛选、全量 51 模型详情卡片、Build 应用库与 Build IDE（含产物、导出、调试面板、分享与 Secrets）、用户设置全部 4 个子页、命令面板与快捷键、管理与仪表板（用量、速率限制、智能体、API 日志及存储设置）与全站悬浮提示（`mattooltip`）。
+* **一键开关与无损恢复**：点击浏览器工具栏的扩展图标即可随时暂停或恢复汉化，暂停时自动将已翻译的界面文本（含被超链接拆分的复合段落）与占位符还原为英文，无需刷新页面。
+* **零 `innerHTML` 复合段落汉化**：支持原地翻译被 `<a>`、`<code>`、`<strong>`、动画 `<span>` 拆分成多段 `TEXT_NODE` 的说明文案与标题，100% 保留超链接点击事件、内联代码片段与框架状态绑定。
 * **实时动态翻译**：支持单页应用（SPA）异步加载的内容；Angular 重新渲染把文本改回英文后会自动重新翻译。
-* **严控内容与用户数据边界**：自动跳过代码块（`<code>` / `<pre>`）、代码编辑器（Monaco / CodeMirror / `<ms-text-editor>`）、文件树（`<mat-tree>`）、图标字体（Material / Google Symbols）、对话/Markdown 内容区、历史记录与我的应用标题单元格（`td.name-cell`）、API 密钥与项目列（`td.cdk-column-Key` / `td.cdk-column-Project`）、模型 ID（`span.model-subtitle` / `[data-test-id="model-name"]`）、日志内容链接及附件芯片（`ms-file-chip` / `ms-media-chip`），绝不误伤用户数据与代码。
-* **安全属性翻译**：仅翻译输入框占位符（`placeholder`，兼容 `<input>` / `<textarea>` 与 `contenteditable` 提示词框，跳过受保护容器内部）。为避免与页面 tooltip 系统冲突导致卡死，不翻译 `title` / `aria-label` / `data-tooltip` 属性。
+* **严控内容与用户数据边界**：自动跳过代码块（`<code>` / `<pre>`）、代码编辑器（Monaco / CodeMirror / `<ms-text-editor>`）、文件树（`<mat-tree>`）、图标字体（Material / Google Symbols）、对话/Markdown 内容区、仅针对 `<td>` 数据单元格的历史记录/应用标题/密钥/项目/日志正文列（不误跳 `<th>` 表头）、账号按钮、模型 ID（`span.model-subtitle` / `[data-test-id="model-name"]`）及附件芯片（`ms-file-chip` / `ms-media-chip`），绝不误伤用户数据与代码。
+* **安全属性翻译**：仅翻译输入框占位符（`placeholder`，兼容 `<input>` / `<textarea>` 与 `contenteditable` 提示词框，跳过受保护容器内部）。为避免与页面 tooltip 系统冲突导致卡死，不直接改写 `title` / `aria-label` / `data-tooltip` 属性（悬浮提示通过 `.cdk-overlay-container` 中的文本节点安全汉化）。
 * **智能匹配引擎**：
-  * 精确词典匹配（约 710 条词条，遵循 Google 官方中文术语如 `Token`、`系统指令`、`Google 搜索联网`、`信息中心`、`结算`、`了解详情`；直撇号 `'` 与弯撇号 `’` 及连续空白自动归一化）。
+  * 精确词典匹配（约 880 条词条，遵循 Google 官方中文术语如 `Token`、`系统指令`、`Google 搜索联网`、`信息中心`、`结算`、`了解详情`；直撇号 `'` 与弯撇号 `’` 及连续空白自动归一化）。
   * 上下文消歧：模型卡片/徽章中的 `New` 自动译为“新”，其他场景译为“新建”。
   * 前缀与复合行规则：处理 `Release date: 9月 2, 2026` 及 `Text, image and video • Input: $0.25 / Output: $1.50` 等多段拼接文本。
   * 正则与变量规则：处理 Token 数量（`32,768 tokens`、`0 / 1,048,576 tokens`）、操作时间（`Updated 2 days ago`、`Edited 5 minutes ago`）、删除/重命名确认框（`Delete "xxx"?`）、分页（`Page 1 of 5`）、模型版本与订阅/弃用提示。
